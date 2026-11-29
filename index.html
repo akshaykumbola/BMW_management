@@ -1,0 +1,4370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="BioTrack BMW" />
+  <meta name="theme-color" id="metaThemeColor" content="#F4F6F7" />
+  <title>BioTrack BMW — Biomedical Waste Management</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN SYSTEM TOKENS & SAFE-AREA VARIABLES (ZERO vh / dvh / svh UNITS)
+       ========================================================================== */
+    :root {
+      /* Core Clinical Palette */
+      --bg-app: #F4F6F7;
+      --bg-stage: #E6ECEF;
+      --surface: #FFFFFF;
+      --surface-subtle: #EDF1F3;
+      --ink: #1B2A33;
+      --ink-secondary: #5A6B73;
+      --border-hairline: rgba(27, 42, 51, 0.09);
+      --border-strong: rgba(27, 42, 51, 0.17);
+
+      /* Semantic Status Accents */
+      --warn: #9A4A06;
+      --warn-tint: #FDF3E7;
+      --warn-border: rgba(154, 74, 6, 0.24);
+
+      --success: #2E6B45;
+      --success-tint: #EAF3ED;
+      --success-border: rgba(46, 107, 69, 0.24);
+
+      /* Harmonized Schedule-I BMW Category Accents */
+      --cat-yellow: #D4A017;
+      --cat-yellow-tint: #FEF8E3;
+      --cat-yellow-border: rgba(212, 160, 23, 0.3);
+
+      --cat-red: #C0392B;
+      --cat-red-tint: #FDECEB;
+      --cat-red-border: rgba(192, 57, 43, 0.26);
+
+      --cat-white: #44555E;
+      --cat-white-tint: #FFFFFF;
+      --cat-white-border: rgba(68, 85, 94, 0.3);
+
+      --cat-blue: #1E6091;
+      --cat-blue-tint: #EAF3FA;
+      --cat-blue-border: rgba(30, 96, 145, 0.26);
+
+      --cat-liquid: #0F766E;
+      --cat-liquid-tint: #E6F5F3;
+      --cat-liquid-border: rgba(15, 118, 110, 0.26);
+
+      /* Typography */
+      --font-display: "Bricolage Grotesque", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-body: "Atkinson Hyperlegible", -apple-system, BlinkMacSystemFont, sans-serif;
+
+      /* Dynamic Visual Viewport Height (synced in JS; fallback 100%) */
+      --app-h: 100%;
+
+      /* Safe-Area Insets */
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+      --sal: env(safe-area-inset-left, 0px);
+      --sar: env(safe-area-inset-right, 0px);
+
+      /* Elevation & Motion */
+      --shadow-xs: 0 1px 2px rgba(27, 42, 51, 0.04);
+      --shadow-sm: 0 2px 6px rgba(27, 42, 51, 0.05), 0 1px 2px rgba(27, 42, 51, 0.03);
+      --shadow-md: 0 10px 24px -6px rgba(27, 42, 51, 0.12), 0 2px 6px rgba(27, 42, 51, 0.04);
+      --shadow-fab: 0 8px 20px -4px rgba(27, 42, 51, 0.38), 0 3px 8px rgba(27, 42, 51, 0.2);
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-press: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Strictly lock document to iframe / viewport bounds */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+      position: fixed;
+      inset: 0;
+      touch-action: manipulation;
+      font-family: var(--font-body);
+      color: var(--ink);
+      background: var(--bg-stage);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1, h2, h3, h4, .font-display {
+      font-family: var(--font-display);
+      letter-spacing: -0.02em;
+      margin: 0;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      touch-action: manipulation;
+    }
+
+    input, select {
+      font-family: var(--font-body);
+      color: var(--ink);
+    }
+
+    /* ==========================================================================
+       2. IFRAME-SAFE VIEWPORT STAGE & THREE-ZONE FLEX SHELL
+       ========================================================================== */
+    .viewport-stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: var(--app-h, 100%);
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      overflow: hidden;
+      background: var(--bg-stage);
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      height: 100%;
+      max-height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: var(--bg-app);
+      isolation: isolate;
+      box-shadow:
+        0 0 0 1px rgba(27, 42, 51, 0.08),
+        0 20px 50px -12px rgba(27, 42, 51, 0.16);
+    }
+
+    @media (max-width: 520px) {
+      .viewport-stage {
+        background: var(--bg-app);
+      }
+
+      .app-shell {
+        max-width: 100%;
+        box-shadow: none;
+      }
+    }
+
+    /* ZONE 1: Pinned Compact Top Header */
+    .app-header {
+      flex: 0 0 auto;
+      position: relative;
+      z-index: 30;
+      width: 100%;
+      min-height: calc(54px + var(--sat));
+      padding-top: max(6px, var(--sat));
+      padding-bottom: 6px;
+      padding-left: max(14px, calc(var(--sal) + 10px));
+      padding-right: max(14px, calc(var(--sar) + 10px));
+      background: rgba(244, 246, 247, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* ZONE 2: Scrollable Main Content Viewport (ONLY THIS ZONE SCROLLS) */
+    .screen-viewport {
+      flex: 1 1 0%;
+      min-height: 0;
+      width: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      background: var(--bg-app);
+      position: relative;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .screen-viewport::-webkit-scrollbar {
+      display: none;
+    }
+
+    .screen-content {
+      padding-top: 12px;
+      padding-left: max(14px, calc(var(--sal) + 10px));
+      padding-right: max(14px, calc(var(--sar) + 10px));
+      padding-bottom: 28px;
+      will-change: transform, opacity;
+    }
+
+    /* ZONE 3: Persistent 5-Slot Bottom Taskbar (Non-shrinking Flex Child) */
+    .bottom-nav {
+      flex: 0 0 auto;
+      position: relative;
+      z-index: 40;
+      width: 100%;
+      min-height: calc(62px + var(--sab));
+      padding-top: 4px;
+      padding-left: max(6px, var(--sal));
+      padding-right: max(6px, var(--sar));
+      padding-bottom: max(6px, var(--sab));
+      background: #FFFFFF;
+      border-top: 1px solid rgba(27, 42, 51, 0.1);
+      box-shadow: 0 -6px 20px rgba(27, 42, 51, 0.05);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      align-items: center;
+      overflow: visible;
+    }
+
+    .bottom-nav.hidden {
+      display: none;
+    }
+
+    .nav-btn {
+      min-height: 50px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--ink-secondary);
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 600;
+      position: relative;
+      transition: color 0.18s, transform 0.15s var(--ease-press);
+    }
+
+    .nav-btn:active {
+      transform: scale(0.93);
+    }
+
+    .nav-btn.active {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .nav-icon-wrap {
+      width: 36px;
+      height: 25px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s var(--ease-spring);
+    }
+
+    .nav-btn.active .nav-icon-wrap {
+      background: rgba(27, 42, 51, 0.09);
+    }
+
+    .nav-badge {
+      position: absolute;
+      top: 2px;
+      right: calc(50% - 21px);
+      min-width: 17px;
+      height: 17px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--warn);
+      color: #FFFFFF;
+      border: 2px solid #FFFFFF;
+      font-family: var(--font-display);
+      font-size: 9.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Elevated Center QR Button rising smoothly above compact taskbar */
+    .nav-qr-slot {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: visible;
+      height: 50px;
+    }
+
+    .qr-fab {
+      width: 58px;
+      height: 58px;
+      transform: translateY(-16px);
+      border-radius: 20px;
+      background: var(--ink);
+      color: #FFFFFF;
+      border: 3.5px solid #FFFFFF;
+      box-shadow: var(--shadow-fab);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1px;
+      transition: transform 0.18s var(--ease-press), box-shadow 0.2s;
+    }
+
+    .qr-fab:active {
+      transform: translateY(-16px) scale(0.92);
+      box-shadow: 0 4px 12px rgba(27, 42, 51, 0.28);
+    }
+
+    .qr-fab span {
+      font-family: var(--font-display);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      line-height: 1;
+    }
+
+    /* Directional Screen Transitions */
+    .anim-slide-forward { animation: slideForward 0.26s var(--ease-spring); }
+    .anim-slide-back { animation: slideBack 0.26s var(--ease-spring); }
+    .anim-fade-up { animation: fadeUp 0.24s var(--ease-spring); }
+
+    @keyframes slideForward {
+      from { opacity: 0; transform: translateX(20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes slideBack {
+      from { opacity: 0; transform: translateX(-20px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================================
+       3. TACTILE PHYSICS & RADIAL TOUCH RIPPLES
+       ========================================================================== */
+    .tactile {
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s var(--ease-press), box-shadow 0.2s var(--ease-spring), background 0.18s, border-color 0.18s;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .tactile:active {
+      transform: scale(0.97);
+    }
+
+    .ripple-wave {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      background: rgba(27, 42, 51, 0.12);
+      pointer-events: none;
+      animation: rippleExpand 0.44s var(--ease-spring) forwards;
+    }
+
+    .ripple-light .ripple-wave {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    @keyframes rippleExpand {
+      to { transform: scale(3.4); opacity: 0; }
+    }
+
+    /* ==========================================================================
+       4. SHARED CLINICAL UI PRIMITIVES (GLOVE-FRIENDLY TOUCH TARGETS)
+       ========================================================================== */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn {
+      min-height: 48px;
+      padding: 0 15px;
+      border-radius: 13px;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(27, 42, 51, 0.18);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .btn-warn {
+      background: var(--warn);
+      color: #FFFFFF;
+      box-shadow: 0 6px 14px rgba(154, 74, 6, 0.24);
+    }
+
+    .btn-soft-warn {
+      background: var(--warn-tint);
+      color: var(--warn);
+      border-color: var(--warn-border);
+    }
+
+    .btn-soft-success {
+      background: var(--success-tint);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .btn-sm {
+      min-height: 42px;
+      padding: 0 12px;
+      border-radius: 11px;
+      font-size: 12.5px;
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    .w-full { width: 100%; }
+
+    .section-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 15px 2px 9px;
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .section-meta {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    /* Status Pills & Live Pulsing Beacon */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+      border: 1px solid var(--border-hairline);
+      background: var(--surface);
+      color: var(--ink);
+      white-space: nowrap;
+    }
+
+    .pill-success {
+      background: var(--success-tint);
+      color: var(--success);
+      border-color: var(--success-border);
+    }
+
+    .pill-warn {
+      background: var(--warn-tint);
+      color: var(--warn);
+      border-color: var(--warn-border);
+    }
+
+    .beacon {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .beacon::after {
+      content: "";
+      position: absolute;
+      inset: -3px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.34;
+      animation: beaconPulse 1.8s ease-out infinite;
+    }
+
+    .beacon-success { background: var(--success); color: var(--success); }
+    .beacon-warn { background: var(--warn); color: var(--warn); }
+
+    @keyframes beaconPulse {
+      0% { transform: scale(0.7); opacity: 0.55; }
+      70% { transform: scale(1.9); opacity: 0; }
+      100% { transform: scale(1.9); opacity: 0; }
+    }
+
+    /* Progress Bars */
+    .bar-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(27, 42, 51, 0.09);
+      overflow: hidden;
+    }
+
+    .bar-track.lg { height: 10px; }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--ink);
+      transition: width 0.55s var(--ease-spring), background 0.3s;
+    }
+
+    /* Sliding Segmented Control */
+    .segmented {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: rgba(27, 42, 51, 0.065);
+      border-radius: 13px;
+      padding: 4px;
+      margin-bottom: 12px;
+    }
+
+    .segmented-indicator {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      background: var(--surface);
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(27, 42, 51, 0.1);
+      transition: transform 0.28s var(--ease-spring), background 0.22s;
+      z-index: 0;
+    }
+
+    .segmented.pos-1 .segmented-indicator { transform: translateX(100%); }
+    .segmented.warn-active.pos-1 .segmented-indicator { background: var(--warn); }
+
+    .segmented-btn {
+      position: relative;
+      z-index: 1;
+      min-height: 42px;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: color 0.22s;
+    }
+
+    .segmented-btn.active { color: var(--ink); }
+    .segmented.warn-active.pos-1 .segmented-btn.active { color: #FFFFFF; }
+
+    /* Form Controls */
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+
+    .field-input {
+      width: 100%;
+      min-height: 46px;
+      padding: 0 13px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--surface);
+      font-size: 14.5px;
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.18s, box-shadow 0.18s;
+    }
+
+    .field-input:focus {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 3px rgba(27, 42, 51, 0.08);
+    }
+
+    /* Compact Header Action Button */
+    .icon-btn {
+      min-width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-xs);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+      color: var(--ink);
+    }
+
+    .icon-btn.sim-active {
+      background: var(--warn-tint);
+      border-color: var(--warn-border);
+      color: var(--warn);
+    }
+
+    .sim-dot {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--warn);
+      border: 1.5px solid #FFFFFF;
+    }
+
+    .facility-trigger {
+      min-height: 40px;
+      padding: 4px 10px 4px 8px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex: 1;
+      max-width: 220px;
+      text-align: left;
+    }
+
+    .facility-trigger-name {
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ==========================================================================
+       5. SCREEN 1: IFRAME-SAFE LOGIN OVERLAY (POSITION: ABSOLUTE; INSET: 0)
+       ========================================================================== */
+    .login-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 50;
+      background: var(--bg-app);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: opacity 0.28s var(--ease-spring), transform 0.3s var(--ease-spring);
+    }
+
+    .login-overlay.hidden-overlay {
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+    }
+
+    .login-header {
+      flex: 0 0 auto;
+      min-height: calc(56px + var(--sat));
+      padding-top: max(8px, var(--sat));
+      padding-bottom: 8px;
+      padding-left: max(14px, calc(var(--sal) + 10px));
+      padding-right: max(14px, calc(var(--sar) + 10px));
+      background: rgba(244, 246, 247, 0.96);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .login-scroll {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior-y: contain;
+      padding-top: 14px;
+      padding-left: max(14px, calc(var(--sal) + 10px));
+      padding-right: max(14px, calc(var(--sar) + 10px));
+      padding-bottom: max(24px, calc(var(--sab) + 16px));
+      scrollbar-width: none;
+    }
+
+    .login-scroll::-webkit-scrollbar { display: none; }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-emblem {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: var(--ink);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 5px 12px rgba(27, 42, 51, 0.2);
+    }
+
+    .lang-pill-mini {
+      display: inline-flex;
+      background: var(--surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+      padding: 3px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .lang-pill-mini button {
+      min-height: 34px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-family: var(--font-display);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      transition: all 0.2s var(--ease-spring);
+    }
+
+    .lang-pill-mini button.active {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+
+    .role-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-hairline);
+      border-radius: 15px;
+      padding: 12px;
+      min-height: 102px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: space-between;
+      text-align: left;
+      box-shadow: var(--shadow-xs);
+      position: relative;
+    }
+
+    .role-card.selected {
+      border-color: var(--ink);
+      background: #FFFFFF;
+      box-shadow: 0 6px 14px rgba(27, 42, 51, 0.1), inset 0 0 0 0.5px var(--ink);
+    }
+
+    .role-icon-box {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--bg-app);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .role-card.selected .role-icon-box {
+      background: var(--ink);
+      color: #FFFFFF;
+    }
+
+    .role-selected-badge {
+      position: absolute;
+      top: 9px;
+      right: 9px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--success);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform: scale(0);
+      opacity: 0;
+      transition: transform 0.24s var(--ease-press), opacity 0.18s;
+    }
+
+    .role-card.selected .role-selected-badge {
+      transform: scale(1);
+      opacity: 1;
+    }
+
+    .or-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0;
+      font-size: 11.5px;
+      color: var(--ink-secondary);
+    }
+
+    .or-divider::before, .or-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border-hairline);
+    }
+
+    .sos-footer-bar {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       6. SCREEN 2: WASTE SEGREGATION HUB (HOME)
+       ========================================================================== */
+    .compliance-banner {
+      border-radius: 15px;
+      padding: 12px 13px;
+      margin-bottom: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      border: 1px solid var(--warn-border);
+      background: var(--warn-tint);
+      color: var(--warn);
+      cursor: pointer;
+      transition: all 0.35s var(--ease-spring);
+    }
+
+    .compliance-banner.compliant {
+      background: var(--success-tint);
+      border-color: var(--success-border);
+      color: var(--success);
+    }
+
+    .hero-kpi-card {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-radius: 18px;
+      padding: 15px 16px;
+      margin-bottom: 4px;
+      box-shadow: 0 10px 24px -8px rgba(27, 42, 51, 0.3);
+      cursor: pointer;
+    }
+
+    .hero-kpi-card .bar-track { background: rgba(255, 255, 255, 0.18); }
+    .hero-kpi-card .bar-fill { background: #FFFFFF; }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+      margin-bottom: 11px;
+    }
+
+    .cat-card {
+      border-radius: 16px;
+      padding: 12px;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--surface);
+    }
+
+    /* Subtle technical dot/grid pattern for White Sharps category */
+    .cat-card.cat-white-pattern {
+      background-color: #FFFFFF;
+      background-image:
+        radial-gradient(rgba(68, 85, 94, 0.16) 1px, transparent 1px),
+        linear-gradient(rgba(68, 85, 94, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(68, 85, 94, 0.04) 1px, transparent 1px);
+      background-size: 13px 13px, 13px 13px, 13px 13px;
+      border: 1.5px solid var(--cat-white-border);
+    }
+
+    .cat-icon-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .liquid-card {
+      background: var(--cat-liquid-tint);
+      border: 1px solid var(--cat-liquid-border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    /* ==========================================================================
+       7. SCREEN 3: CATEGORY & LOCATION PROGRESS DRILL-DOWN
+       ========================================================================== */
+    .chip-strip {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 5px;
+      margin-bottom: 9px;
+      scrollbar-width: none;
+    }
+
+    .chip-strip::-webkit-scrollbar { display: none; }
+
+    .filter-chip {
+      min-height: 38px;
+      padding: 0 13px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border-hairline);
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .filter-chip.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .cat-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .summary-ring-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .ring-wrap {
+      width: 80px;
+      height: 80px;
+      position: relative;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-wrap svg { transform: rotate(-90deg); }
+    .ring-bg { fill: none; stroke: rgba(27, 42, 51, 0.08); stroke-width: 7; }
+    .ring-progress {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 7;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 0.7s var(--ease-spring), stroke 0.3s;
+    }
+
+    .ring-label {
+      position: absolute;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .ward-card {
+      background: var(--surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      padding: 13px 14px;
+      margin-bottom: 9px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .ward-card.anomaly-card {
+      background: var(--warn-tint);
+      border: 1px solid var(--warn-border);
+    }
+
+    .ward-card.focus-highlight {
+      border-color: var(--warn);
+      box-shadow: 0 0 0 3px rgba(154, 74, 6, 0.14), var(--shadow-md);
+    }
+
+    .bag-item-card {
+      background: var(--surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 11px 13px;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .bag-item-card.overdue {
+      border-color: var(--warn-border);
+      background: #FFFBF7;
+    }
+
+    /* ==========================================================================
+       8. SCREEN 4: IFRAME-SAFE QR SCANNER OVERLAY (FLEXIBLE VIEWFINDER)
+       ========================================================================== */
+    .scanner-overlay {
+      position: absolute;
+      inset: 0;
+      background: #0F171D;
+      color: #FFFFFF;
+      z-index: 55;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateY(100%);
+      transition: transform 0.32s var(--ease-spring);
+      pointer-events: none;
+    }
+
+    .scanner-overlay.open {
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .scanner-head {
+      flex: 0 0 auto;
+      padding-top: max(10px, var(--sat));
+      padding-left: max(14px, calc(var(--sal) + 10px));
+      padding-right: max(14px, calc(var(--sar) + 10px));
+      padding-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .scanner-ctrl-btn {
+      min-height: 40px;
+      min-width: 40px;
+      padding: 0 12px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.11);
+      color: #FFFFFF;
+      font-family: var(--font-display);
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .scanner-ctrl-btn.flash-on {
+      background: #FEF8E3;
+      color: #1B2A33;
+    }
+
+    .scanner-stage {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-top: 12px;
+      padding-left: max(14px, calc(var(--sal) + 10px));
+      padding-right: max(14px, calc(var(--sar) + 10px));
+      padding-bottom: max(18px, calc(var(--sab) + 12px));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      scrollbar-width: none;
+    }
+
+    .scanner-stage::-webkit-scrollbar { display: none; }
+
+    .sim-chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .scan-sim-chip {
+      min-height: 36px;
+      padding: 0 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #F4F6F7;
+      font-family: var(--font-display);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Flexible Viewfinder engineered for compact 500px embeds */
+    .viewfinder {
+      position: relative;
+      flex: 1 1 auto;
+      min-height: 110px;
+      max-height: 220px;
+      border-radius: 20px;
+      background: radial-gradient(circle at center, #182630 0%, #0B1217 100%);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      overflow: hidden;
+      transition: box-shadow 0.25s;
+    }
+
+    .viewfinder.torch-active {
+      box-shadow: inset 0 0 60px rgba(254, 248, 227, 0.24);
+    }
+
+    .vf-reticle {
+      width: 158px;
+      height: 98px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.22s var(--ease-press);
+    }
+
+    .viewfinder.locked .vf-reticle { transform: scale(0.92); }
+
+    .vf-corner {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border: 3px solid rgba(255, 255, 255, 0.88);
+      transition: border-color 0.2s;
+    }
+
+    .viewfinder.locked .vf-corner { border-color: #4ADE80; }
+    .vf-tl { top: 0; left: 0; border-right: none; border-bottom: none; border-radius: 7px 0 0 0; }
+    .vf-tr { top: 0; right: 0; border-left: none; border-bottom: none; border-radius: 0 7px 0 0; }
+    .vf-bl { bottom: 0; left: 0; border-right: none; border-top: none; border-radius: 0 0 0 7px; }
+    .vf-br { bottom: 0; right: 0; border-left: none; border-top: none; border-radius: 0 0 7px 0; }
+
+    .laser-beam {
+      position: absolute;
+      left: 10px;
+      right: 10px;
+      height: 2.5px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #FACC15, transparent);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.9);
+      animation: laserSweep 2s ease-in-out infinite;
+    }
+
+    .viewfinder.locked .laser-beam {
+      background: linear-gradient(90deg, transparent, #4ADE80, transparent);
+      box-shadow: 0 0 14px rgba(74, 222, 128, 0.95);
+    }
+
+    @keyframes laserSweep {
+      0%, 100% { top: 10px; }
+      50% { top: calc(100% - 12px); }
+    }
+
+    .vf-flash {
+      position: absolute;
+      inset: 0;
+      background: rgba(255, 255, 255, 0.72);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .vf-flash.pulse { animation: cameraFlash 0.36s ease-out; }
+    @keyframes cameraFlash { 0% { opacity: 0.7; } 100% { opacity: 0; } }
+
+    /* Scanner Confirmation Elastic Bottom Sheet (3-zone internal flex so Confirm Pickup NEVER clips) */
+    .scan-sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(11, 18, 23, 0.6);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      z-index: 60;
+      display: flex;
+      align-items: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+
+    .scan-sheet-backdrop.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .scan-sheet {
+      width: 100%;
+      max-height: 92%;
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 -16px 40px rgba(0, 0, 0, 0.36);
+      transform: translateY(100%);
+      transition: transform 0.32s var(--ease-spring);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .scan-sheet-backdrop.visible .scan-sheet { transform: translateY(0); }
+
+    .sheet-head-fixed {
+      flex: 0 0 auto;
+      padding: 10px 16px 10px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .sheet-body-scroll {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      scrollbar-width: none;
+    }
+
+    .sheet-body-scroll::-webkit-scrollbar { display: none; }
+
+    .sheet-foot-fixed {
+      flex: 0 0 auto;
+      padding: 10px 16px max(14px, calc(var(--sab) + 10px));
+      border-top: 1px solid var(--border-hairline);
+      background: var(--surface);
+    }
+
+    .sheet-handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(27, 42, 51, 0.16);
+      margin: 0 auto 8px;
+      flex-shrink: 0;
+    }
+
+    /* Animated Stroke-Draw Checkbox Row */
+    .verify-row {
+      width: 100%;
+      min-height: 50px;
+      padding: 9px 11px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border-hairline);
+      background: var(--bg-app);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-align: left;
+      font-size: 13px;
+      line-height: 1.35;
+      color: var(--ink);
+      transition: all 0.22s var(--ease-spring);
+    }
+
+    .verify-row.checked {
+      background: var(--success-tint);
+      border-color: var(--success-border);
+    }
+
+    .check-circle {
+      width: 23px;
+      height: 23px;
+      border-radius: 7px;
+      border: 2px solid var(--border-strong);
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .verify-row.checked .check-circle {
+      background: var(--success);
+      border-color: var(--success);
+    }
+
+    .check-stroke {
+      stroke-dasharray: 24;
+      stroke-dashoffset: 24;
+      transition: stroke-dashoffset 0.28s var(--ease-spring) 0.04s;
+    }
+
+    .verify-row.checked .check-stroke { stroke-dashoffset: 0; }
+
+    /* Glove-Friendly Numeric Keypad */
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 9px;
+      animation: fadeUp 0.22s var(--ease-spring);
+    }
+
+    .keypad-btn {
+      min-height: 46px;
+      border-radius: 11px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink);
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ==========================================================================
+       9. SCREEN 5: ANNEXURE & EMERGENCY PROTOCOLS
+       ========================================================================== */
+    .audio-btn {
+      min-height: 40px;
+      padding: 0 11px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border-hairline);
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .audio-btn.speaking {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    .eq-bars {
+      display: inline-flex;
+      align-items: flex-end;
+      gap: 2px;
+      height: 13px;
+    }
+
+    .eq-bars span {
+      width: 2.5px;
+      background: currentColor;
+      border-radius: 2px;
+      animation: eqBounce 0.7s ease-in-out infinite;
+    }
+
+    .eq-bars span:nth-child(1) { height: 6px; animation-delay: 0s; }
+    .eq-bars span:nth-child(2) { height: 12px; animation-delay: 0.16s; }
+    .eq-bars span:nth-child(3) { height: 8px; animation-delay: 0.32s; }
+
+    @keyframes eqBounce {
+      0%, 100% { transform: scaleY(0.4); }
+      50% { transform: scaleY(1); }
+    }
+
+    .accordion-card {
+      background: var(--surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      margin-bottom: 9px;
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      min-height: 56px;
+      padding: 11px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 9px;
+      text-align: left;
+    }
+
+    .accordion-chevron {
+      transition: transform 0.28s var(--ease-spring);
+      color: var(--ink-secondary);
+    }
+
+    .accordion-card.open .accordion-chevron { transform: rotate(180deg); }
+
+    .accordion-body-wrap {
+      display: grid;
+      grid-template-rows: 0fr;
+      transition: grid-template-rows 0.3s var(--ease-spring);
+    }
+
+    .accordion-card.open .accordion-body-wrap { grid-template-rows: 1fr; }
+    .accordion-body { overflow: hidden; }
+
+    .accordion-inner {
+      padding: 11px 13px 13px;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .step-check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 10px 11px;
+      border-radius: 11px;
+      background: var(--bg-app);
+      border: 1px solid transparent;
+      text-align: left;
+      width: 100%;
+      font-size: 13px;
+      line-height: 1.4;
+      color: var(--ink);
+      transition: all 0.2s var(--ease-spring);
+    }
+
+    .step-check-item.done {
+      background: var(--success-tint);
+      border-color: var(--success-border);
+      color: var(--ink-secondary);
+    }
+
+    .step-check-item.done .step-text { text-decoration: line-through; }
+
+    .step-num-dot {
+      width: 23px;
+      height: 23px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1.5px solid var(--border-strong);
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--ink);
+    }
+
+    .step-check-item.done .step-num-dot {
+      background: var(--success);
+      border-color: var(--success);
+      color: #FFFFFF;
+    }
+
+    .do-dont-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 9px;
+    }
+
+    .do-col {
+      background: var(--success-tint);
+      border: 1px solid var(--success-border);
+      border-radius: 11px;
+      padding: 8px 9px;
+      font-size: 12px;
+      line-height: 1.38;
+    }
+
+    .dont-col {
+      background: var(--warn-tint);
+      border: 1px solid var(--warn-border);
+      border-radius: 11px;
+      padding: 8px 9px;
+      font-size: 12px;
+      line-height: 1.38;
+    }
+
+    /* ==========================================================================
+       10. GLOBAL ELASTIC BOTTOM SHEET, SIM/LAB DRAWER & TOAST (ALL ABSOLUTE)
+       ========================================================================== */
+    .sheet-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 29, 0.56);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      z-index: 65;
+      display: flex;
+      align-items: flex-end;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-height: 88%;
+      background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      box-shadow: 0 -16px 40px rgba(15, 23, 29, 0.28);
+      transform: translateY(100%);
+      transition: transform 0.32s var(--ease-spring);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .sheet-backdrop.open .sheet-panel { transform: translateY(0); }
+
+    .select-chip-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .select-chip {
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 11px;
+      background: var(--bg-app);
+      border: 1px solid var(--border-hairline);
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .select-chip.active {
+      background: var(--ink);
+      color: #FFFFFF;
+      border-color: var(--ink);
+    }
+
+    /* Sim / Lab Drawer Switches */
+    .sim-group {
+      background: var(--bg-app);
+      border: 1px solid var(--border-hairline);
+      border-radius: 14px;
+      padding: 2px 13px;
+    }
+
+    .sim-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 0;
+      cursor: pointer;
+    }
+
+    .sim-row + .sim-row {
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .sim-switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .sim-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .sim-slider {
+      position: absolute;
+      inset: 0;
+      background: #CBD5DB;
+      border-radius: 999px;
+      transition: background 0.22s var(--ease-spring);
+    }
+
+    .sim-slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 2px 5px rgba(27, 42, 51, 0.22);
+      transition: transform 0.24s var(--ease-press);
+    }
+
+    .sim-switch input:checked + .sim-slider { background: var(--ink); }
+    .sim-switch.warn-sw input:checked + .sim-slider { background: var(--warn); }
+    .sim-switch.success-sw input:checked + .sim-slider { background: var(--success); }
+    .sim-switch input:checked + .sim-slider::before { transform: translateX(20px); }
+
+    /* Floating Clinical Toast */
+    .toast-pill {
+      position: absolute;
+      top: max(10px, calc(var(--sat) + 8px));
+      left: 14px;
+      right: 14px;
+      z-index: 80;
+      background: var(--ink);
+      color: #FFFFFF;
+      border-radius: 13px;
+      padding: 11px 13px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 24px rgba(15, 23, 29, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      opacity: 0;
+      transform: translateY(-14px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.22s var(--ease-spring), transform 0.26s var(--ease-spring);
+    }
+
+    .toast-pill.show { opacity: 1; transform: translateY(0) scale(1); }
+    .toast-pill.toast-success { background: var(--success); }
+    .toast-pill.toast-warn { background: var(--warn); }
+
+    /* Staff Badge Login Overlay */
+    .badge-scan-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 29, 0.92);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      z-index: 75;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      color: #FFFFFF;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+
+    .badge-scan-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .badge-frame {
+      width: 205px;
+      height: 126px;
+      border-radius: 16px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.06);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      overflow: hidden;
+    }
+
+    .badge-frame.verified {
+      border-color: #4ADE80;
+      background: rgba(46, 107, 69, 0.25);
+    }
+  </style>
+</head>
+<body>
+  <!-- Outer Iframe-Safe Viewport Stage -->
+  <div class="viewport-stage">
+    <!-- Three-Zone Flex App Shell (NO Bezel, NO Fake Status Bar, NO Dynamic Island) -->
+    <div class="app-shell" id="appShell">
+      <!-- Floating Toast -->
+      <div class="toast-pill" id="toastPill" role="status" aria-live="polite"></div>
+
+      <!-- ZONE 1: Pinned Compact Top Header -->
+      <header class="app-header" id="appHeader"></header>
+
+      <!-- ZONE 2: Scrollable Middle Content Viewport -->
+      <main class="screen-viewport" id="screenViewport">
+        <div class="screen-content" id="screenContent"></div>
+      </main>
+
+      <!-- ZONE 3: Persistent 5-Slot Bottom Taskbar (Flex Child — Never Clipped) -->
+      <nav class="bottom-nav" id="bottomNav" aria-label="Primary Navigation">
+        <button type="button" class="nav-btn" data-nav="home">
+          <span class="nav-icon-wrap" data-nav-icon="home"></span>
+          <span data-i18n="navHome">Home</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-nav="progress">
+          <span class="nav-icon-wrap" data-nav-icon="progress"></span>
+          <span data-i18n="navProgress">Progress</span>
+        </button>
+
+        <div class="nav-qr-slot">
+          <button type="button" class="qr-fab tactile ripple-light" id="centerQrFab" aria-label="Open QR Scanner">
+            <span id="qrFabIcon" style="display:flex;"></span>
+            <span>SCAN</span>
+          </button>
+        </div>
+
+        <button type="button" class="nav-btn" data-nav="annexure">
+          <span class="nav-icon-wrap" data-nav-icon="annexure"></span>
+          <span data-i18n="navAnnexure">Annexure</span>
+        </button>
+
+        <button type="button" class="nav-btn" data-nav="profile">
+          <span class="nav-icon-wrap" data-nav-icon="profile"></span>
+          <span data-i18n="navProfile">Sync</span>
+          <span class="nav-badge" id="navQueueBadge" style="display:none;">0</span>
+        </button>
+      </nav>
+
+      <!-- Screen 1: Iframe-Safe Login Overlay (position: absolute; inset: 0) -->
+      <section class="login-overlay" id="loginOverlay" aria-label="Login and Role Selection"></section>
+
+      <!-- Screen 4: Iframe-Safe Full-Shell QR Scanner Overlay -->
+      <section class="scanner-overlay" id="scannerOverlay" aria-hidden="true"></section>
+
+      <!-- Global Elastic Bottom Sheet (Sim/Lab, Facility, Liquid, Form I, Form IV) -->
+      <div class="sheet-backdrop" id="sheetBackdrop">
+        <div class="sheet-panel" id="sheetPanel"></div>
+      </div>
+
+      <!-- Staff Badge Quick-Scan Overlay -->
+      <div class="badge-scan-overlay" id="badgeScanOverlay" aria-hidden="true">
+        <div class="badge-frame" id="badgeFrame">
+          <div class="laser-beam" id="badgeLaser"></div>
+          <div id="badgeIconSlot"></div>
+          <div class="font-display" id="badgeStatusTitle" style="font-size:14px; font-weight:700;">Scanning Staff ID...</div>
+          <div id="badgeStatusSub" style="font-size:12px; color:rgba(255,255,255,0.72);">Align badge near reader</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       0. DYNAMIC VISUAL VIEWPORT & IFRAME HEIGHT SYNCHRONIZATION
+       ========================================================================== */
+    function syncHeight() {
+      try {
+        const vv = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+        const h = Math.max(300, Math.floor(Math.min(window.innerHeight, vv)));
+        document.documentElement.style.setProperty("--app-h", h + "px");
+      } catch (e) {}
+    }
+
+    syncHeight();
+    window.addEventListener("load", syncHeight);
+    window.addEventListener("resize", syncHeight);
+    window.addEventListener("orientationchange", () => setTimeout(syncHeight, 80));
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", syncHeight);
+      window.visualViewport.addEventListener("scroll", syncHeight);
+    }
+
+    if (typeof ResizeObserver !== "undefined") {
+      try {
+        new ResizeObserver(syncHeight).observe(document.documentElement);
+      } catch (e) {}
+    }
+
+    /* ==========================================================================
+       1. WEB AUDIO API TACTILE SOUND & HAPTIC ENGINE
+       ========================================================================== */
+    const TactileAudio = (() => {
+      let ctx = null;
+
+      function unlock() {
+        try {
+          if (!ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) ctx = new AudioCtx();
+          }
+          if (ctx && ctx.state === "suspended") {
+            ctx.resume().catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      ["pointerdown", "touchstart", "keydown"].forEach(ev => {
+        window.addEventListener(ev, unlock, { passive: true, once: true });
+      });
+
+      function vibrate(pattern) {
+        try {
+          if (state && state.soundEnabled && navigator.vibrate) {
+            navigator.vibrate(pattern);
+          }
+        } catch (e) {}
+      }
+
+      function playTone(freq, endFreq, duration, gainVal, type = "sine", delay = 0) {
+        if (!state || !state.soundEnabled) return;
+        try {
+          unlock();
+          if (!ctx) return;
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq !== freq) {
+            osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
+          }
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(gainVal, now + 0.006);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.01);
+        } catch (e) {}
+      }
+
+      return {
+        tap() {
+          vibrate(8);
+          playTone(460, 220, 0.028, 0.032, "triangle");
+        },
+        toggle() {
+          vibrate(10);
+          playTone(540, 680, 0.04, 0.03, "sine");
+        },
+        scanLock() {
+          vibrate([12, 22, 16]);
+          playTone(1180, 1180, 0.055, 0.045, "sine", 0);
+          playTone(1640, 1640, 0.075, 0.045, "sine", 0.065);
+        },
+        success() {
+          vibrate([14, 28, 20]);
+          playTone(523.25, 523.25, 0.11, 0.04, "sine", 0);
+          playTone(659.25, 659.25, 0.12, 0.04, "sine", 0.07);
+          playTone(783.99, 783.99, 0.18, 0.045, "sine", 0.14);
+        },
+        warn() {
+          vibrate([18, 18, 18]);
+          playTone(320, 260, 0.1, 0.04, "triangle", 0);
+          playTone(280, 220, 0.12, 0.04, "triangle", 0.11);
+        }
+      };
+    })();
+
+    /* ==========================================================================
+       2. UNIFORM 2PX-STROKE LUCIDE-STYLE VECTOR ICONOGRAPHY (ZERO EMOJIS)
+       ========================================================================== */
+    function icon(name, size = 20, strokeWidth = 2) {
+      const a = `width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"`;
+      const icons = {
+        biohazard: `<svg ${a}><circle cx="12" cy="12" r="2.1"/><path d="M12 3.2a4.6 4.6 0 0 1 4 6.9M12 3.2a4.6 4.6 0 0 0-4 6.9"/><path d="M4.4 16.4a4.6 4.6 0 0 1 7.9-2.3M4.4 16.4a4.6 4.6 0 0 0 4 6.9"/><path d="M19.6 16.4a4.6 4.6 0 0 0-7.9-2.3M19.6 16.4a4.6 4.6 0 0 1-4 6.9"/></svg>`,
+        tubing: `<svg ${a}><rect x="6" y="3" width="12" height="10" rx="3"/><path d="M9 7h6M12 13v3a4 4 0 0 1-4 4H5"/><circle cx="12" cy="10" r="0.8" fill="currentColor"/></svg>`,
+        syringe: `<svg ${a}><path d="m18 2 4 4"/><path d="m17 7 3-3"/><path d="M19 9 8.7 19.3c-1 1-2.5 1-3.4 0l-.6-.6c-1-1-1-2.5 0-3.4L15 5"/><path d="m9 11 4 4"/><path d="m5 19-3 3"/><path d="m14 4 6 6"/></svg>`,
+        vial: `<svg ${a}><path d="M9 2h6"/><path d="M10 2v4l-3.5 5.5A3 3 0 0 0 9 16h6a3 3 0 0 0 2.5-4.5L14 6V2"/><path d="M8.2 12h7.6"/><path d="M9 16v3a3 3 0 0 0 6 0v-3"/></svg>`,
+        flask: `<svg ${a}><path d="M9 3h6"/><path d="M10 3v5.5L5.2 17a2.5 2.5 0 0 0 2.1 3.8h9.4a2.5 2.5 0 0 0 2.1-3.8L14 8.5V3"/><path d="M7.5 14.5h9"/></svg>`,
+        qr: `<svg ${a}><path d="M4 8V5a1 1 0 0 1 1-1h3"/><path d="M16 4h3a1 1 0 0 1 1 1v3"/><path d="M20 16v3a1 1 0 0 1-1 1h-3"/><path d="M8 20H5a1 1 0 0 1-1-1v-3"/><rect x="7.5" y="7.5" width="3.5" height="3.5" rx="0.6"/><rect x="13" y="7.5" width="3.5" height="3.5" rx="0.6"/><rect x="7.5" y="13" width="3.5" height="3.5" rx="0.6"/><path d="M13 13h3.5v3.5H13z"/></svg>`,
+        bluetooth: `<svg ${a}><path d="m7 7 10 10-5 5V2l5 5L7 17"/></svg>`,
+        bluetoothOff: `<svg ${a}><path d="m17 17-5 5V12l-5 5"/><path d="m2 2 20 20"/><path d="M14.5 9.5 17 7l-5-5v4.5"/></svg>`,
+        cloud: `<svg ${a}><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>`,
+        cloudOff: `<svg ${a}><path d="m2 2 20 20"/><path d="M5.78 5.78A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.3-.19"/><path d="M21.15 15.65A4.5 4.5 0 0 0 17.5 10h-1.79a7 7 0 0 0-5.44-5.94"/></svg>`,
+        refresh: `<svg ${a}><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>`,
+        nurse: `<svg ${a}><circle cx="12" cy="7.5" r="3.5"/><path d="M5 20.5v-1.5a6 6 0 0 1 12 0v1.5"/><path d="M12 2v2.5M10.75 3.25h2.5"/></svg>`,
+        truck: `<svg ${a}><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>`,
+        clipboard: `<svg ${a}><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M9 12h6M9 16h4"/></svg>`,
+        home: `<svg ${a}><path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21V12h6v9"/></svg>`,
+        bars: `<svg ${a}><rect x="3" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="17" y="4" width="4" height="16" rx="1"/></svg>`,
+        shieldAlert: `<svg ${a}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>`,
+        shieldCheck: `<svg ${a}><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/><path d="m9 12 2 2 4-4"/></svg>`,
+        user: `<svg ${a}><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>`,
+        volume: `<svg ${a}><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
+        flash: `<svg ${a}><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+        camera: `<svg ${a}><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>`,
+        check: `<svg ${a}><polyline points="20 6 9 17 4 12"/></svg>`,
+        x: `<svg ${a}><path d="M18 6 6 18M6 6l12 12"/></svg>`,
+        chevronRight: `<svg ${a}><path d="m9 18 6-6-6-6"/></svg>`,
+        chevronLeft: `<svg ${a}><path d="m15 18-6-6 6-6"/></svg>`,
+        chevronDown: `<svg ${a}><path d="m6 9 6 6 6-6"/></svg>`,
+        warning: `<svg ${a}><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>`,
+        building: `<svg ${a}><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M8 10h.01M16 10h.01M12 10h.01M8 14h.01M16 14h.01M12 14h.01"/></svg>`,
+        droplet: `<svg ${a}><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>`,
+        thermometer: `<svg ${a}><path d="M14 4v10.54a4 4 0 1 1-4 0V4a2 2 0 0 1 4 0Z"/></svg>`,
+        search: `<svg ${a}><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>`,
+        mapPin: `<svg ${a}><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>`,
+        pill: `<svg ${a}><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z"/><path d="m8.5 8.5 7 7"/></svg>`,
+        bandage: `<svg ${a}><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-45 12 12)"/><path d="M10 10h.01M14 14h.01M14 10h.01M10 14h.01"/></svg>`,
+        fileText: `<svg ${a}><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>`,
+        logout: `<svg ${a}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>`,
+        backspace: `<svg ${a}><path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg>`,
+        badge: `<svg ${a}><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="11" r="2"/><path d="M15 9h2M15 13h2M7 16c.5-1.2 1.4-2 2-2s1.5.8 2 2"/></svg>`,
+        sliders: `<svg ${a}><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>`
+      };
+      return icons[name] || "";
+    }
+
+    /* ==========================================================================
+       3. MULTILINGUAL STRINGS (EN | HI | BN) & SCHEDULE-I METADATA
+       ========================================================================== */
+    const I18N = {
+      en: {
+        brandTag: "BMWM Rules 2016 · CPCB Compliant",
+        selectRole: "Select operational role",
+        roleWard: "Ward / Nurse",
+        roleWardSub: "Segregate & log bags",
+        roleDriver: "Pickup Driver",
+        roleDriverSub: "Scan & manifest handover",
+        roleAdmin: "Admin / Lab",
+        roleAdminSub: "Effluent, audits & Form I",
+        roleHome: "Home / Clinic",
+        roleHomeSub: "Sharps & expired meds",
+        phoneLabel: "Phone Number or Staff ID",
+        otpLabel: "4-Digit OTP (Auto-verified demo)",
+        sendOtp: "Send OTP / Continue",
+        verifyOtp: "Verify & Sign In",
+        orQuick: "or glove-friendly quick sign in",
+        scanBadge: "Scan Staff ID Badge",
+        offlineReady: "Offline Sync Ready",
+        sosGuide: "SOS Guide",
+        todayPickup: "Today's Total Pickup",
+        categoriesTitle: "Schedule-I Waste Categories",
+        liquidTitle: "Liquid & Chemical Lab",
+        logDisinfect: "+ Log Disinfection",
+        navHome: "Home",
+        navProgress: "Progress",
+        navAnnexure: "Annexure",
+        navProfile: "Sync",
+        allCategories: "All Categories",
+        byLocations: "Locations",
+        allBags: "All Bags",
+        scanToPick: "Scan to Pick Up",
+        annexureTitle: "Annexure & Safety",
+        wasteGuide: "Waste Guide",
+        emergencies: "Emergencies",
+        reportForm1: "Report Accident (Form I)",
+        profileTitle: "Profile & Sync Hub",
+        syncNow: "Flush Queue to CPCB Hub",
+        switchLogout: "Switch Role",
+        yellow: "Yellow",
+        red: "Red",
+        white: "White",
+        blue: "Blue",
+        syncedLabel: "Synced",
+        offlineLabel: "Offline"
+      },
+      hi: {
+        brandTag: "जैव-चिकित्सा अपशिष्ट नियम 2016 · CPCB",
+        selectRole: "कार्य भूमिका चुनें",
+        roleWard: "वार्ड / नर्स",
+        roleWardSub: "पृथक्करण व बैग लॉग",
+        roleDriver: "पिकअप ड्राइवर",
+        roleDriverSub: "स्कैन व हैंडओवर",
+        roleAdmin: "एडमिन / लैब",
+        roleAdminSub: "ऑडिट व फॉर्म I",
+        roleHome: "घर / क्लिनिक",
+        roleHomeSub: "सुई व एक्सपायर्ड दवा",
+        phoneLabel: "फ़ोन नंबर या स्टाफ आईडी",
+        otpLabel: "4-अंकीय OTP",
+        sendOtp: "OTP भेजें / आगे बढ़ें",
+        verifyOtp: "सत्यापित करें और लॉगिन करें",
+        orQuick: "या दस्तानों के साथ त्वरित लॉगिन",
+        scanBadge: "स्टाफ आईडी बैज स्कैन करें",
+        offlineReady: "ऑफ़लाइन सिंक तैयार",
+        sosGuide: "SOS गाइड",
+        todayPickup: "आज का कुल पिकअप",
+        categoriesTitle: "श्रेणी-I अपशिष्ट वर्गीकरण",
+        liquidTitle: "तरल एवं रासायनिक लैब",
+        logDisinfect: "+ कीटाणुशोधन दर्ज करें",
+        navHome: "होम",
+        navProgress: "प्रगति",
+        navAnnexure: "सुरक्षा",
+        navProfile: "सिंक",
+        allCategories: "सभी श्रेणियां",
+        byLocations: "वार्ड अनुसार",
+        allBags: "सभी बैग",
+        scanToPick: "पिकअप स्कैन करें",
+        annexureTitle: "सुरक्षा एवं आपातकाल",
+        wasteGuide: "कचरा गाइड",
+        emergencies: "आपातकाल",
+        reportForm1: "दुर्घटना रिपोर्ट (Form I)",
+        profileTitle: "प्रोफ़ाइल और सिंक हब",
+        syncNow: "CPCB हब में सिंक करें",
+        switchLogout: "भूमिका बदलें",
+        yellow: "पीला",
+        red: "लाल",
+        white: "सफेद",
+        blue: "नीला",
+        syncedLabel: "सिंक है",
+        offlineLabel: "ऑफ़लाइन"
+      },
+      bn: {
+        brandTag: "বায়ো-মেডিকেল বর্জ্য বিধি ২০১৬ · CPCB",
+        selectRole: "কাজের ভূমিকা নির্বাচন করুন",
+        roleWard: "ওয়ার্ড / নার্স",
+        roleWardSub: "পৃথকীকরণ ও ব্যাগ লগ",
+        roleDriver: "পিকআপ ড্রাইভার",
+        roleDriverSub: "স্ক্যান ও হস্তান্তর",
+        roleAdmin: "অ্যাডমিন / ল্যাব",
+        roleAdminSub: "অডিট ও ফর্ম I",
+        roleHome: "বাড়ি / ক্লিনিক",
+        roleHomeSub: "সুই ও মেয়াদোত্তীর্ণ ওষুধ",
+        phoneLabel: "ফোন নম্বর বা স্টাফ আইডি",
+        otpLabel: "৪-অঙ্কের OTP",
+        sendOtp: "OTP পাঠান / এগিয়ে যান",
+        verifyOtp: "যাচাই করুন ও লগইন করুন",
+        orQuick: "অথবা গ্লাভস-সহ দ্রুত লগইন",
+        scanBadge: "স্টাফ আইডি ব্যাজ স্ক্যান করুন",
+        offlineReady: "অফলাইন সিঙ্ক প্রস্তুত",
+        sosGuide: "SOS গাইড",
+        todayPickup: "আজকের মোট পিকআপ",
+        categoriesTitle: "শিডিউল-I বর্জ্য বিভাগ",
+        liquidTitle: "তরল ও রাসায়নিক ল্যাব",
+        logDisinfect: "+ জীবাণুমুক্ত লগ করুন",
+        navHome: "হোম",
+        navProgress: "অগ্রগতি",
+        navAnnexure: "নির্দেশিকা",
+        navProfile: "সিঙ্ক",
+        allCategories: "সব বিভাগ",
+        byLocations: "ওয়ার্ড অনুযায়ী",
+        allBags: "সব ব্যাগ",
+        scanToPick: "পিকআপ স্ক্যান করুন",
+        annexureTitle: "নির্দেশিকা ও জরুরি ব্যবস্থা",
+        wasteGuide: "বর্জ্য গাইড",
+        emergencies: "জরুরি অবস্থা",
+        reportForm1: "দুর্ঘটনা রিপোর্ট (Form I)",
+        profileTitle: "প্রোফাইল ও সিঙ্ক হাব",
+        syncNow: "CPCB হাবে সিঙ্ক করুন",
+        switchLogout: "ভূমিকা পরিবর্তন",
+        yellow: "হলুদ",
+        red: "লাল",
+        white: "সাদা",
+        blue: "নীল",
+        syncedLabel: "সিঙ্ক হয়েছে",
+        offlineLabel: "অফলাইন"
+      }
+    };
+
+    const CAT_META = {
+      yellow: {
+        id: "yellow",
+        color: "#D4A017",
+        tint: "#FEF8E3",
+        border: "rgba(212, 160, 23, 0.3)",
+        icon: "biohazard",
+        shortDesc: "Anatomical, soiled, expired/cytotoxic",
+        treatment: "Incineration / Deep Burial",
+        checkPrompt: "Contents match Yellow bin — No plastics or sharps mixed"
+      },
+      red: {
+        id: "red",
+        color: "#C0392B",
+        tint: "#FDECEB",
+        border: "rgba(192, 57, 43, 0.26)",
+        icon: "tubing",
+        shortDesc: "Recyclable plastics, IV tubing, gloves",
+        treatment: "Autoclave + Shredding",
+        checkPrompt: "Contents match Red bin — Plastics/gloves only, no sharps"
+      },
+      white: {
+        id: "white",
+        color: "#44555E",
+        tint: "#FFFFFF",
+        border: "rgba(68, 85, 94, 0.3)",
+        icon: "syringe",
+        shortDesc: "Puncture-proof metal sharps, needles",
+        treatment: "Autoclave + Metal Shredding",
+        checkPrompt: "Metal sharps in puncture-proof White container only"
+      },
+      blue: {
+        id: "blue",
+        color: "#1E6091",
+        tint: "#EAF3FA",
+        border: "rgba(30, 96, 145, 0.26)",
+        icon: "vial",
+        shortDesc: "Glassware, vials, metallic implants",
+        treatment: "Disinfection + Recycling",
+        checkPrompt: "Contents match Blue bin — Glassware/implants only"
+      }
+    };
+
+    const WARDS = ["ICU - Floor 2", "OT-2 Surgery", "Pathology Lab", "General Ward B"];
+    const FACILITIES = [
+      { name: "SSKM Medical Center, Kolkata", code: "WB-HCF-1042", beds: "1,775 Beds · CBWTF Linked" },
+      { name: "R.G. Kar Annexe, Kolkata", code: "WB-HCF-1088", beds: "940 Beds · CBWTF Linked" },
+      { name: "NRS Medical College, Kolkata", code: "WB-HCF-1104", beds: "1,220 Beds · CBWTF Linked" }
+    ];
+
+    const SCREEN_ORDER = { home: 1, progress: 2, annexure: 3, profile: 4 };
+
+    /* ==========================================================================
+       4. APPLICATION STATE FACTORY
+       ========================================================================== */
+    function createInitialState() {
+      return {
+        isLoggedIn: false,
+        guestSosMode: false,
+        activeScreen: "home",
+        transitionDir: "fade",
+        lang: "en",
+        role: "ward",
+        facility: "SSKM Medical Center, Kolkata",
+        staffName: "S. Chatterjee",
+        staffId: "STF-WB-2094",
+        phone: "+91 98301 44210",
+        otpStage: false,
+        otpCode: "4829",
+        isOffline: false,
+        btDisconnected: false,
+        soundEnabled: true,
+        lastSyncTime: "09:24 AM",
+        isSyncing: false,
+        syncProgressPct: 0,
+        syncStepLabel: "",
+
+        // Progress Drill-down
+        progressCategory: "all",
+        progressView: "locations",
+        focusWard: null,
+        wardBState: "anomaly", // anomaly | verified | flagged
+
+        // Annexure
+        annexureTab: "guide",
+        guideSearch: "",
+        openProtocol: "needlestick",
+        checkedSteps: {},
+        isSpeaking: false,
+
+        // Scanner
+        scannerOpen: false,
+        scannerFlash: false,
+        scannerLocked: false,
+        scannerManualMode: false,
+        scannedBag: null,
+        scanWeightStr: "",
+        scanCheck1: false,
+        scanCheck2: false,
+        scanPhotoProof: false,
+
+        // Active Bag Manifest Dataset
+        bags: [
+          // ICU - Floor 2 (100% done initially)
+          { id: "#BMW-WB-88390", category: "yellow", ward: "ICU - Floor 2", weight: 2.3, ageHours: 5, status: "picked", pickedAt: "08:40 AM", syncState: "synced" },
+          { id: "#BMW-WB-88391", category: "yellow", ward: "ICU - Floor 2", weight: 1.9, ageHours: 4, status: "picked", pickedAt: "08:40 AM", syncState: "synced" },
+          { id: "#BMW-WB-88392", category: "red", ward: "ICU - Floor 2", weight: 3.2, ageHours: 6, status: "picked", pickedAt: "08:45 AM", syncState: "synced" },
+          { id: "#BMW-WB-88393", category: "red", ward: "ICU - Floor 2", weight: 2.6, ageHours: 5, status: "picked", pickedAt: "08:45 AM", syncState: "synced" },
+          { id: "#BMW-WB-88394", category: "white", ward: "ICU - Floor 2", weight: 1.1, ageHours: 7, status: "picked", pickedAt: "08:50 AM", syncState: "synced" },
+          { id: "#BMW-WB-88395", category: "blue", ward: "ICU - Floor 2", weight: 2.0, ageHours: 6, status: "picked", pickedAt: "08:50 AM", syncState: "synced" },
+
+          // OT-2 Surgery (2 Overdue Yellow bags: #BMW-WB-88401 & #BMW-WB-88402)
+          { id: "#BMW-WB-88401", category: "yellow", ward: "OT-2 Surgery", weight: 3.4, ageHours: 42, status: "pending", pickedAt: null, syncState: "synced" },
+          { id: "#BMW-WB-88402", category: "yellow", ward: "OT-2 Surgery", weight: 2.8, ageHours: 41, status: "pending", pickedAt: null, syncState: "synced" },
+          { id: "#BMW-WB-88403", category: "yellow", ward: "OT-2 Surgery", weight: 2.4, ageHours: 8, status: "picked", pickedAt: "08:10 AM", syncState: "synced" },
+          { id: "#BMW-WB-88408", category: "red", ward: "OT-2 Surgery", weight: 3.1, ageHours: 9, status: "picked", pickedAt: "08:15 AM", syncState: "synced" },
+          { id: "#BMW-WB-88409", category: "white", ward: "OT-2 Surgery", weight: 1.4, ageHours: 7, status: "picked", pickedAt: "08:15 AM", syncState: "synced" },
+          { id: "#BMW-WB-88412", category: "blue", ward: "OT-2 Surgery", weight: 2.2, ageHours: 6, status: "pending", pickedAt: null, syncState: "synced" },
+
+          // Pathology Lab (4 picked, 3 pending)
+          { id: "#BMW-WB-88415", category: "yellow", ward: "Pathology Lab", weight: 2.1, ageHours: 7, status: "picked", pickedAt: "09:00 AM", syncState: "synced" },
+          { id: "#BMW-WB-88416", category: "red", ward: "Pathology Lab", weight: 2.5, ageHours: 8, status: "picked", pickedAt: "09:00 AM", syncState: "synced" },
+          { id: "#BMW-WB-88417", category: "blue", ward: "Pathology Lab", weight: 1.8, ageHours: 6, status: "picked", pickedAt: "09:05 AM", syncState: "synced" },
+          { id: "#BMW-WB-88418", category: "white", ward: "Pathology Lab", weight: 0.9, ageHours: 9, status: "picked", pickedAt: "09:05 AM", syncState: "synced" },
+          { id: "#BMW-WB-88419", category: "red", ward: "Pathology Lab", weight: 2.7, ageHours: 5, status: "pending", pickedAt: null, syncState: "synced" },
+          { id: "#BMW-WB-88421", category: "white", ward: "Pathology Lab", weight: 1.2, ageHours: 4, status: "pending", pickedAt: null, syncState: "synced" },
+          { id: "#BMW-WB-88423", category: "blue", ward: "Pathology Lab", weight: 1.9, ageHours: 3, status: "pending", pickedAt: null, syncState: "synced" }
+        ],
+
+        // Liquid & Chemical Pre-Treatment Logs (3/4 done initially)
+        liquidLogs: [
+          { id: "LIQ-401", source: "Pathology Lab Effluent", time: "07:45 AM", concentration: "1.5% Sodium Hypochlorite", contact: "30 min", syncState: "synced" },
+          { id: "LIQ-402", source: "OT-2 Suction & Floor Wash", time: "08:30 AM", concentration: "2% Sodium Hypochlorite", contact: "30 min", syncState: "synced" },
+          { id: "LIQ-403", source: "Microbiology Culture Drain", time: "09:10 AM", concentration: "1% Sodium Hypochlorite", contact: "30 min", syncState: "synced" }
+        ],
+        liquidTarget: 4,
+
+        // Home / Clinic Consumer Disposal Mode
+        homeCare: {
+          sharpsCount: 16,
+          sharpsCap: 30,
+          expiredMeds: 4,
+          bioDressings: 3,
+          pickupScheduled: false
+        },
+
+        // Statutory Form I Accident History
+        formILogs: [
+          {
+            id: "FI-2026-084",
+            type: "Blood / Body Fluid Spill",
+            severity: "Minor · Contained",
+            ward: "Pathology Lab",
+            actions: ["1–2% Hypochlorite Applied"],
+            timestamp: "Yesterday · 04:35 PM",
+            syncState: "synced"
+          }
+        ],
+
+        // Offline Local Sync Queue
+        offlineQueue: []
+      };
+    }
+
+    let state = createInitialState();
+    let toastTimer = null;
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.en[key] || key;
+    }
+
+    function timeNowStr() {
+      return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    }
+
+    function getOverdueBags() {
+      return state.bags.filter(b => b.status === "pending" && b.ageHours >= 36);
+    }
+
+    function calcStats(list) {
+      const total = list.length;
+      const picked = list.filter(b => b.status === "picked").length;
+      const remaining = total - picked;
+      const pct = total ? Math.round((picked / total) * 100) : 0;
+      const weight = list.reduce((acc, b) => acc + Number(b.weight || 0), 0);
+      return { total, picked, remaining, pct, weight: weight.toFixed(1) };
+    }
+
+    function renderSimLabBtn() {
+      const simActive = state.isOffline || state.btDisconnected;
+      return `
+        <button type="button" class="icon-btn tactile ${simActive ? "sim-active" : ""}" onclick="openSimLabDrawer()" aria-label="Open Sim & Lab Controls" title="Sim / Lab Controls">
+          ${icon("sliders", 17, 2)}
+          ${simActive ? `<span class="sim-dot"></span>` : ""}
+        </button>
+      `;
+    }
+
+    /* ==========================================================================
+       5. TOAST & RADIAL TOUCH RIPPLE
+       ========================================================================== */
+    function showToast(msg, variant = "default") {
+      const el = document.getElementById("toastPill");
+      const ic = variant === "success" ? icon("check", 15, 2.4) : variant === "warn" ? icon("warning", 15, 2.2) : icon("shieldCheck", 15, 2.2);
+      el.className = `toast-pill ${variant === "success" ? "toast-success" : variant === "warn" ? "toast-warn" : ""}`;
+      el.innerHTML = `<span style="display:flex; flex-shrink:0;">${ic}</span><span>${msg}</span>`;
+      requestAnimationFrame(() => el.classList.add("show"));
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2700);
+    }
+
+    document.addEventListener("pointerdown", (e) => {
+      const target = e.target.closest(".tactile");
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      const size = Math.max(rect.width, rect.height) * 0.65;
+      const wave = document.createElement("span");
+      wave.className = "ripple-wave";
+      wave.style.width = `${size}px`;
+      wave.style.height = `${size}px`;
+      wave.style.left = `${e.clientX - rect.left - size / 2}px`;
+      wave.style.top = `${e.clientY - rect.top - size / 2}px`;
+      target.appendChild(wave);
+      setTimeout(() => wave.remove(), 480);
+    });
+
+    /* ==========================================================================
+       6. NAVIGATION & MASTER THREE-ZONE RENDER PIPELINE
+       ========================================================================== */
+    function navigateTo(screen, opts = {}) {
+      TactileAudio.tap();
+
+      if (screen === "scanner") {
+        if (!state.isLoggedIn) {
+          state.isLoggedIn = true;
+          state.guestSosMode = false;
+          state.activeScreen = "home";
+        }
+        openScanner(opts.ward || null, opts.category || null);
+        return;
+      }
+
+      if (screen === "login") {
+        state.isLoggedIn = false;
+        state.guestSosMode = false;
+        state.otpStage = false;
+        closeScanner(false);
+        stopSpeech(false);
+        renderApp(false);
+        return;
+      }
+
+      const prevIdx = SCREEN_ORDER[state.activeScreen] ?? 1;
+      const nextIdx = SCREEN_ORDER[screen] ?? 1;
+      state.transitionDir = screen === state.activeScreen ? "fade" : (nextIdx > prevIdx ? "forward" : "back");
+
+      if (opts.guestSos) {
+        state.isLoggedIn = false;
+        state.guestSosMode = true;
+      } else {
+        state.isLoggedIn = true;
+        state.guestSosMode = false;
+      }
+
+      if (opts.category !== undefined) state.progressCategory = opts.category;
+      if (opts.focusWard !== undefined) state.focusWard = opts.focusWard;
+      if (opts.annexureTab !== undefined) state.annexureTab = opts.annexureTab;
+
+      state.activeScreen = screen;
+      stopSpeech(false);
+      renderApp(true);
+      document.getElementById("screenViewport").scrollTop = 0;
+    }
+
+    function renderApp(animateScreen = false) {
+      // 1. Login Overlay visibility
+      const loginEl = document.getElementById("loginOverlay");
+      const showLogin = !state.isLoggedIn && !state.guestSosMode;
+      loginEl.classList.toggle("hidden-overlay", !showLogin);
+      if (showLogin) {
+        loginEl.innerHTML = renderLoginOverlay();
+      }
+
+      // 2. Bottom Taskbar visibility & active states
+      const bottomNav = document.getElementById("bottomNav");
+      const showTaskbar = state.isLoggedIn && !state.guestSosMode;
+      bottomNav.classList.toggle("hidden", !showTaskbar);
+
+      bottomNav.querySelectorAll("[data-i18n]").forEach(el => {
+        el.textContent = t(el.dataset.i18n);
+      });
+
+      bottomNav.querySelectorAll(".nav-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.nav === state.activeScreen);
+      });
+
+      const badge = document.getElementById("navQueueBadge");
+      if (state.offlineQueue.length > 0) {
+        badge.style.display = "flex";
+        badge.textContent = state.offlineQueue.length;
+      } else {
+        badge.style.display = "none";
+      }
+
+      // 3. Render Zone 1 (Pinned Top Header) & Zone 2 (Scrollable Content)
+      document.getElementById("appHeader").innerHTML = renderTopHeader();
+
+      const contentEl = document.getElementById("screenContent");
+      let html = "";
+      if (state.activeScreen === "home") html = renderHome();
+      else if (state.activeScreen === "progress") html = renderProgress();
+      else if (state.activeScreen === "annexure") html = renderAnnexure();
+      else if (state.activeScreen === "profile") html = renderProfile();
+
+      contentEl.innerHTML = html;
+
+      if (animateScreen) {
+        contentEl.classList.remove("anim-slide-forward", "anim-slide-back", "anim-fade-up");
+        void contentEl.offsetWidth;
+        const cls = state.transitionDir === "forward" ? "anim-slide-forward" : state.transitionDir === "back" ? "anim-slide-back" : "anim-fade-up";
+        contentEl.classList.add(cls);
+      }
+
+      if (state.activeScreen === "progress") {
+        animateProgressRing();
+      }
+
+      if (state.scannerOpen) {
+        renderScanner();
+      }
+    }
+
+    /* ==========================================================================
+       7. ZONE 1: PINNED TOP HEADER RENDERER
+       ========================================================================== */
+    function renderTopHeader() {
+      const syncPill = state.isOffline
+        ? `<button type="button" class="pill pill-warn tactile" style="min-height:36px;" onclick="navigateTo('profile')"><span class="beacon beacon-warn"></span><span>${t("offlineLabel")}${state.offlineQueue.length ? ` · ${state.offlineQueue.length}` : ""}</span></button>`
+        : `<button type="button" class="pill pill-success tactile" style="min-height:36px;" onclick="navigateTo('profile')"><span class="beacon beacon-success"></span><span>${t("syncedLabel")}</span></button>`;
+
+      if (state.activeScreen === "home") {
+        const isHomeCare = state.role === "home";
+        return `
+          <button type="button" class="facility-trigger tactile" onclick="openFacilitySheet()">
+            <span style="color:${isHomeCare ? "var(--success)" : "var(--ink-secondary)"}; display:flex; flex-shrink:0;">${icon(isHomeCare ? "home" : "building", 16, 2)}</span>
+            <span class="facility-trigger-name">${isHomeCare ? "Home / Clinic Mode" : state.facility}</span>
+            <span style="color:var(--ink-secondary); display:flex; flex-shrink:0;">${icon("chevronDown", 14, 2.2)}</span>
+          </button>
+          <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+            ${syncPill}
+            ${renderSimLabBtn()}
+          </div>
+        `;
+      }
+
+      if (state.activeScreen === "progress") {
+        const cat = state.progressCategory;
+        const title = cat === "all" ? t("allCategories") : `${t(cat)} Waste`;
+        return `
+          <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+            <button type="button" class="icon-btn tactile" onclick="navigateTo('home')" aria-label="Back to Home">
+              ${icon("chevronLeft", 19, 2.2)}
+            </button>
+            <div style="min-width:0;">
+              <h1 style="font-size:16.5px; font-weight:800; line-height:1.1;">${title}</h1>
+              <div style="font-size:11.5px; color:var(--ink-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${state.facility}</div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+            ${renderSimLabBtn()}
+          </div>
+        `;
+      }
+
+      if (state.activeScreen === "annexure") {
+        const audioBtnContent = state.isSpeaking
+          ? `<span class="eq-bars"><span></span><span></span><span></span></span><span>Stop</span>`
+          : `${icon("volume", 15, 2.2)}<span>Audio</span>`;
+        return `
+          <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+            ${state.guestSosMode ? `
+              <button type="button" class="icon-btn tactile" onclick="navigateTo('login')" aria-label="Back to Login">
+                ${icon("chevronLeft", 19, 2.2)}
+              </button>
+            ` : ""}
+            <div style="min-width:0;">
+              <h1 style="font-size:16.5px; font-weight:800; line-height:1.1;">${t("annexureTitle")}</h1>
+              <div style="font-size:11.5px; color:var(--ink-secondary);">Schedule-I Rules &amp; Form I</div>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+            <button type="button" class="audio-btn tactile ${state.isSpeaking ? "speaking" : ""}" onclick="toggleAudioGuide()">
+              ${audioBtnContent}
+            </button>
+            ${renderSimLabBtn()}
+          </div>
+        `;
+      }
+
+      // Profile / Sync Header
+      return `
+        <div style="min-width:0;">
+          <h1 style="font-size:16.5px; font-weight:800; line-height:1.1;">${t("profileTitle")}</h1>
+          <div style="font-size:11.5px; color:var(--ink-secondary);">CPCB API Bridge · 5-Year Archive</div>
+        </div>
+        <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+          ${renderSimLabBtn()}
+        </div>
+      `;
+    }
+
+    /* ==========================================================================
+       8. SCREEN 1: LOGIN & ROLE ONBOARDING (IFRAME-SAFE FLEX OVERLAY)
+       ========================================================================== */
+    function renderLoginOverlay() {
+      const roles = [
+        { id: "ward", title: t("roleWard"), sub: t("roleWardSub"), ic: "nurse" },
+        { id: "driver", title: t("roleDriver"), sub: t("roleDriverSub"), ic: "truck" },
+        { id: "admin", title: t("roleAdmin"), sub: t("roleAdminSub"), ic: "clipboard" },
+        { id: "home", title: t("roleHome"), sub: t("roleHomeSub"), ic: "home" }
+      ];
+
+      return `
+        <div class="login-header">
+          <div class="brand-lockup">
+            <div class="brand-emblem">${icon("biohazard", 20, 2.2)}</div>
+            <div style="min-width:0;">
+              <h1 style="font-size:17px; font-weight:800; line-height:1.1;">BioTrack BMW</h1>
+              <div style="font-size:11px; color:var(--ink-secondary); margin-top:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${t("brandTag")}</div>
+            </div>
+          </div>
+          ${renderSimLabBtn()}
+        </div>
+
+        <div class="login-scroll">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; gap:8px;">
+            <span class="section-title">${t("selectRole")}</span>
+            <div class="lang-pill-mini" role="group" aria-label="Language">
+              <button type="button" class="${state.lang === "en" ? "active" : ""}" onclick="setLanguage('en')">EN</button>
+              <button type="button" class="${state.lang === "hi" ? "active" : ""}" onclick="setLanguage('hi')">हिं</button>
+              <button type="button" class="${state.lang === "bn" ? "active" : ""}" onclick="setLanguage('bn')">বাং</button>
+            </div>
+          </div>
+
+          <div class="role-grid">
+            ${roles.map(r => `
+              <button type="button" class="role-card tactile ${state.role === r.id ? "selected" : ""}" onclick="chooseRole('${r.id}')">
+                <div class="role-selected-badge">${icon("check", 12, 2.6)}</div>
+                <div class="role-icon-box">${icon(r.ic, 19, 2)}</div>
+                <div style="margin-top:8px;">
+                  <div class="font-display" style="font-size:13.5px; font-weight:700; line-height:1.2;">${r.title}</div>
+                  <div style="font-size:11px; color:var(--ink-secondary); margin-top:2px; line-height:1.25;">${r.sub}</div>
+                </div>
+              </button>
+            `).join("")}
+          </div>
+
+          <div class="card" style="padding:14px;">
+            <label class="field-label" for="staffPhoneInput">${t("phoneLabel")}</label>
+            <input id="staffPhoneInput" class="field-input" type="text" value="${state.phone}" oninput="state.phone = this.value" />
+
+            ${state.otpStage ? `
+              <div style="margin-top:10px; animation:fadeUp 0.22s var(--ease-spring);">
+                <label class="field-label" for="otpField">${t("otpLabel")}</label>
+                <input id="otpField" class="field-input font-display" style="letter-spacing:0.28em; font-weight:800; text-align:center;" type="text" maxlength="4" value="${state.otpCode}" oninput="state.otpCode = this.value" />
+              </div>
+              <button type="button" class="btn btn-primary w-full tactile ripple-light" style="margin-top:10px;" onclick="completeLogin()">
+                <span>${t("verifyOtp")}</span>
+                ${icon("chevronRight", 17, 2.2)}
+              </button>
+            ` : `
+              <button type="button" class="btn btn-primary w-full tactile ripple-light" style="margin-top:10px;" onclick="advanceOtpStep()">
+                <span>${t("sendOtp")}</span>
+                ${icon("chevronRight", 17, 2.2)}
+              </button>
+            `}
+
+            <div class="or-divider">${t("orQuick")}</div>
+
+            <button type="button" class="btn btn-secondary w-full tactile" onclick="triggerBadgeScanLogin()">
+              ${icon("badge", 18, 2)}
+              <span>${t("scanBadge")}</span>
+            </button>
+          </div>
+
+          <div class="sos-footer-bar">
+            <div style="display:flex; align-items:center; gap:7px; font-size:12px; color:var(--ink-secondary);">
+              <span class="beacon ${state.isOffline ? "beacon-warn" : "beacon-success"}"></span>
+              <span>${t("offlineReady")}</span>
+            </div>
+            <button type="button" class="btn btn-sm btn-soft-warn tactile" style="border-radius:999px;" onclick="openUnauthSos()">
+              ${icon("shieldAlert", 15, 2.2)}
+              <span>${t("sosGuide")}</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function chooseRole(role) {
+      TactileAudio.tap();
+      state.role = role;
+      renderApp(false);
+    }
+
+    function advanceOtpStep() {
+      TactileAudio.toggle();
+      state.otpStage = true;
+      showToast(`Demo OTP 4829 sent to ${state.phone}`);
+      renderApp(false);
+    }
+
+    function completeLogin() {
+      TactileAudio.success();
+      state.isLoggedIn = true;
+      state.guestSosMode = false;
+      state.otpStage = false;
+      showToast(`Signed in · ${state.role === "home" ? "Home / Clinic Mode" : state.facility}`, "success");
+      navigateTo("home");
+    }
+
+    function triggerBadgeScanLogin() {
+      TactileAudio.tap();
+      const ov = document.getElementById("badgeScanOverlay");
+      const frame = document.getElementById("badgeFrame");
+      const laser = document.getElementById("badgeLaser");
+      const iconSlot = document.getElementById("badgeIconSlot");
+      const title = document.getElementById("badgeStatusTitle");
+      const sub = document.getElementById("badgeStatusSub");
+
+      frame.classList.remove("verified");
+      laser.style.display = "block";
+      iconSlot.innerHTML = icon("badge", 28, 1.9);
+      title.textContent = "Scanning Staff Badge...";
+      sub.textContent = "Align RFID / QR ID card";
+      ov.classList.add("active");
+
+      setTimeout(() => {
+        TactileAudio.scanLock();
+        frame.classList.add("verified");
+        laser.style.display = "none";
+        iconSlot.innerHTML = `<span style="color:#4ADE80;">${icon("shieldCheck", 32, 2.2)}</span>`;
+        title.textContent = `${state.staffName} Verified`;
+        sub.textContent = `ID ${state.staffId} · Access Granted`;
+      }, 440);
+
+      setTimeout(() => {
+        ov.classList.remove("active");
+        completeLogin();
+      }, 860);
+    }
+
+    function openUnauthSos() {
+      TactileAudio.warn();
+      navigateTo("annexure", { annexureTab: "emergencies", guestSos: true });
+    }
+
+    /* ==========================================================================
+       9. SCREEN 2: WASTE SEGREGATION HUB (HOME)
+       ========================================================================== */
+    function renderHome() {
+      if (state.role === "home") {
+        return renderHomeCareHub();
+      }
+
+      const overall = calcStats(state.bags);
+      const overdue = getOverdueBags();
+
+      const complianceBanner = overdue.length > 0
+        ? `
+          <div class="compliance-banner tactile" onclick="jumpToOverdueOt2()" role="button" tabindex="0">
+            <div style="display:flex; align-items:flex-start; gap:9px;">
+              <div style="margin-top:2px; display:flex; align-items:center; gap:5px; flex-shrink:0;">
+                <span class="beacon beacon-warn"></span>
+                ${icon("warning", 18, 2.2)}
+              </div>
+              <div>
+                <div class="font-display" style="font-size:13px; font-weight:700; line-height:1.2;">48-hr Storage Limit Alert</div>
+                <div style="font-size:12px; color:var(--ink); margin-top:2px; line-height:1.35;">
+                  ${overdue.length} Yellow bag${overdue.length > 1 ? "s" : ""} in <strong>OT-2 Surgery</strong> (${overdue[0].ageHours}h old)
+                </div>
+              </div>
+            </div>
+            <span style="flex-shrink:0;">${icon("chevronRight", 17, 2.2)}</span>
+          </div>
+        `
+        : `
+          <div class="compliance-banner compliant tactile" onclick="navigateTo('progress', { category: 'all', focusWard: null })" role="button" tabindex="0">
+            <div style="display:flex; align-items:center; gap:9px;">
+              ${icon("shieldCheck", 19, 2.2)}
+              <div>
+                <div class="font-display" style="font-size:13px; font-weight:700; line-height:1.2;">All Wards Within 48-hr Compliance Limit</div>
+                <div style="font-size:11.5px; color:var(--ink-secondary); margin-top:2px;">Zero overdue untreated packages across facility</div>
+              </div>
+            </div>
+            <span style="flex-shrink:0;">${icon("chevronRight", 17, 2.2)}</span>
+          </div>
+        `;
+
+      const categoriesHtml = ["yellow", "red", "white", "blue"].map(key => {
+        const m = CAT_META[key];
+        const st = calcStats(state.bags.filter(b => b.category === key));
+        const isWhite = key === "white";
+        return `
+          <button type="button" class="cat-card tactile ${isWhite ? "cat-white-pattern" : ""}" style="${isWhite ? "" : `background:${m.tint}; border-color:${m.border};`}" onclick="navigateTo('progress', { category: '${key}', focusWard: null })">
+            <div style="display:flex; align-items:center; justify-content:space-between; width:100%;">
+              <div class="cat-icon-badge" style="background:${isWhite ? "#F4F6F7" : "#FFFFFF"}; color:${m.color}; border:1px solid ${m.border};">
+                ${icon(m.icon, 19, 2)}
+              </div>
+              <span class="font-display" style="font-size:13.5px; font-weight:800; color:${isWhite ? "var(--ink)" : m.color};">${st.picked}/${st.total}</span>
+            </div>
+            <div>
+              <div class="font-display" style="font-size:15px; font-weight:800; color:var(--ink);">${t(key)}</div>
+              <div style="font-size:11.5px; color:var(--ink-secondary); line-height:1.28; margin-top:2px; min-height:29px;">${m.shortDesc}</div>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill" style="width:${st.pct}%; background:${m.color};"></div>
+            </div>
+          </button>
+        `;
+      }).join("");
+
+      const liqCount = state.liquidLogs.length;
+      const liqPct = Math.min(100, Math.round((liqCount / state.liquidTarget) * 100));
+
+      return `
+        ${complianceBanner}
+
+        <div class="hero-kpi-card tactile ripple-light" onclick="navigateTo('progress', { category: 'all', focusWard: null })">
+          <div style="display:flex; align-items:flex-start; justify-content:space-between; margin-bottom:9px;">
+            <div>
+              <div style="font-size:11.5px; color:rgba(255,255,255,0.74);">${t("todayPickup")}</div>
+              <div class="font-display" style="font-size:24px; font-weight:800; line-height:1.15; margin-top:2px;">
+                ${overall.picked}<span style="font-size:15px; font-weight:600; color:rgba(255,255,255,0.65);"> / ${overall.total} bags</span>
+              </div>
+            </div>
+            <div style="text-align:right;">
+              <div class="font-display" style="font-size:20px; font-weight:800;">${overall.pct}%</div>
+              <div style="font-size:11.5px; color:rgba(255,255,255,0.74);">${overall.weight} kg logged</div>
+            </div>
+          </div>
+          <div class="bar-track lg">
+            <div class="bar-fill" style="width:${overall.pct}%;"></div>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-top:8px; font-size:12px; color:rgba(255,255,255,0.76);">
+            <span>${overall.remaining} pending pickup</span>
+            <span style="display:inline-flex; align-items:center; gap:2px;">Inspect wards ${icon("chevronRight", 13, 2.2)}</span>
+          </div>
+        </div>
+
+        <div class="section-row">
+          <h2 class="section-title">${t("categoriesTitle")}</h2>
+          <span class="section-meta">Tap to drill down</span>
+        </div>
+
+        <div class="cat-grid">
+          ${categoriesHtml}
+        </div>
+
+        <div class="liquid-card">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:9px;">
+            <div style="display:flex; align-items:center; gap:9px; min-width:0;">
+              <div class="cat-icon-badge" style="background:#FFFFFF; color:var(--cat-liquid); border:1px solid var(--cat-liquid-border);">
+                ${icon("flask", 19, 2)}
+              </div>
+              <div style="min-width:0;">
+                <div class="font-display" style="font-size:14px; font-weight:700; color:var(--ink);">${t("liquidTitle")}</div>
+                <div style="font-size:11.5px; color:var(--ink-secondary);">1–2% Sodium Hypochlorite · 30 min</div>
+              </div>
+            </div>
+            <span class="pill" style="color:var(--cat-liquid); border-color:var(--cat-liquid-border);">${liqCount}/${state.liquidTarget} Done</span>
+          </div>
+
+          <div class="bar-track">
+            <div class="bar-fill" style="width:${liqPct}%; background:var(--cat-liquid);"></div>
+          </div>
+
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+            <span style="font-size:11.5px; color:var(--ink-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">
+              Latest: ${state.liquidLogs[0] ? state.liquidLogs[0].source : "None"}
+            </span>
+            <button type="button" class="btn btn-sm btn-secondary tactile" style="flex-shrink:0;" onclick="openLiquidSheet()">
+              ${t("logDisinfect")}
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHomeCareHub() {
+      const hc = state.homeCare;
+      const sharpPct = Math.min(100, Math.round((hc.sharpsCount / hc.sharpsCap) * 100));
+
+      return `
+        <div class="card" style="background:var(--success-tint); border-color:var(--success-border); margin-bottom:11px;">
+          <div style="display:flex; align-items:center; gap:9px;">
+            <span style="color:var(--success); display:flex;">${icon("shieldCheck", 19, 2.2)}</span>
+            <div>
+              <div class="font-display" style="font-size:13.5px; font-weight:700; color:var(--success);">Household Medical Waste Disposal</div>
+              <div style="font-size:12px; color:var(--ink-secondary); margin-top:2px;">Keep needles, expired meds &amp; dressings out of general municipal bins.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:10px;">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:9px;">
+            <div style="display:flex; align-items:center; gap:9px;">
+              <div class="cat-icon-badge" style="background:var(--bg-app); color:var(--cat-white); border:1px solid var(--cat-white-border);">${icon("syringe", 18, 2)}</div>
+              <div>
+                <div class="font-display" style="font-size:14.5px; font-weight:700;">Household Sharps</div>
+                <div style="font-size:11.5px; color:var(--ink-secondary);">Seal puncture-proof container at 75%</div>
+              </div>
+            </div>
+            <span class="font-display" style="font-size:14.5px; font-weight:800;">${hc.sharpsCount}/${hc.sharpsCap}</span>
+          </div>
+          <div class="bar-track" style="margin-bottom:9px;">
+            <div class="bar-fill" style="width:${sharpPct}%; background:${sharpPct >= 75 ? "var(--warn)" : "var(--ink)"};"></div>
+          </div>
+          <button type="button" class="btn btn-sm btn-secondary w-full tactile" onclick="addHomeItem('sharps')">+ Log Used Insulin Pen / Lancet</button>
+        </div>
+
+        <div class="cat-grid" style="margin-bottom:11px;">
+          <div class="card" style="background:var(--cat-yellow-tint); border-color:var(--cat-yellow-border);">
+            <div class="cat-icon-badge" style="background:#FFFFFF; color:var(--cat-yellow); border:1px solid var(--cat-yellow-border); margin-bottom:7px;">${icon("pill", 18, 2)}</div>
+            <div class="font-display" style="font-size:14px; font-weight:700;">Expired Medicines</div>
+            <div style="font-size:11.5px; color:var(--ink-secondary); margin:2px 0 9px;"><strong>${hc.expiredMeds}</strong> strips/bottles</div>
+            <button type="button" class="btn btn-sm btn-secondary w-full tactile" onclick="addHomeItem('meds')">+ Add Pack</button>
+          </div>
+
+          <div class="card" style="background:var(--cat-red-tint); border-color:var(--cat-red-border);">
+            <div class="cat-icon-badge" style="background:#FFFFFF; color:var(--cat-red); border:1px solid var(--cat-red-border); margin-bottom:7px;">${icon("bandage", 18, 2)}</div>
+            <div class="font-display" style="font-size:14px; font-weight:700;">Bio-Dressings</div>
+            <div style="font-size:11.5px; color:var(--ink-secondary); margin:2px 0 9px;"><strong>${hc.bioDressings}</strong> sealed pouches</div>
+            <button type="button" class="btn btn-sm btn-secondary w-full tactile" onclick="addHomeItem('dressings')">+ Add Pouch</button>
+          </div>
+        </div>
+
+        <button type="button" class="btn ${hc.pickupScheduled ? "btn-soft-success" : "btn-primary"} w-full tactile ${hc.pickupScheduled ? "" : "ripple-light"}" style="margin-bottom:12px;" onclick="openHomePickupSheet()">
+          ${icon(hc.pickupScheduled ? "check" : "truck", 17, 2.2)}
+          <span>${hc.pickupScheduled ? "Authorized Pickup Scheduled · Tomorrow 10 AM" : "Request Authorized Pickup"}</span>
+        </button>
+
+        <div class="section-row" style="margin-top:4px;">
+          <h2 class="section-title">Nearest Authorized Drop-Off</h2>
+          <span class="section-meta">Kolkata</span>
+        </div>
+
+        <div class="card tactile" style="margin-bottom:8px;" onclick="TactileAudio.tap(); showToast('Pinned: SSKM Gate 3 Public Take-Back Kiosk');">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div style="display:flex; gap:9px;">
+              <span style="color:var(--cat-blue); margin-top:2px;">${icon("mapPin", 17, 2)}</span>
+              <div>
+                <div class="font-display" style="font-size:13.5px; font-weight:700;">SSKM Gate 3 Take-Back Kiosk</div>
+                <div style="font-size:11.5px; color:var(--ink-secondary); margin-top:2px;">24×7 Automated Sharps &amp; Medicine Drop Box</div>
+              </div>
+            </div>
+            <span class="pill pill-success">0.8 km</span>
+          </div>
+        </div>
+
+        <div class="card tactile" onclick="TactileAudio.tap(); showToast('Pinned: KMC Ward 63 Safe Disposal Unit');">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div style="display:flex; gap:9px;">
+              <span style="color:var(--cat-blue); margin-top:2px;">${icon("mapPin", 17, 2)}</span>
+              <div>
+                <div class="font-display" style="font-size:13.5px; font-weight:700;">KMC Ward 63 Safe Disposal Unit</div>
+                <div style="font-size:11.5px; color:var(--ink-secondary); margin-top:2px;">Park Street Health Center · 8 AM – 6 PM</div>
+              </div>
+            </div>
+            <span class="pill">1.4 km</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function jumpToOverdueOt2() {
+      TactileAudio.tap();
+      navigateTo("progress", { category: "yellow", focusWard: "OT-2 Surgery" });
+    }
+
+    function addHomeItem(kind) {
+      TactileAudio.success();
+      if (kind === "sharps" && state.homeCare.sharpsCount < state.homeCare.sharpsCap) {
+        state.homeCare.sharpsCount++;
+        showToast("Logged sharp into puncture-proof tracker", "success");
+      } else if (kind === "meds") {
+        state.homeCare.expiredMeds++;
+        showToast("Added to expired medicine take-back list", "success");
+      } else if (kind === "dressings") {
+        state.homeCare.bioDressings++;
+        showToast("Sealed bio-dressing pouch logged", "success");
+      }
+      renderApp(false);
+    }
+
+    /* ==========================================================================
+       10. SCREEN 3: CATEGORY & LOCATION PROGRESS DRILL-DOWN
+       ========================================================================== */
+    function renderProgress() {
+      const cat = state.progressCategory;
+      const filtered = cat === "all" ? state.bags : state.bags.filter(b => b.category === cat);
+      const summary = calcStats(filtered);
+      const ringColor = cat === "all" ? "#1B2A33" : CAT_META[cat].color;
+
+      const filterItems = [
+        { id: "all", label: "All", dot: null },
+        { id: "yellow", label: t("yellow"), dot: CAT_META.yellow.color },
+        { id: "red", label: t("red"), dot: CAT_META.red.color },
+        { id: "white", label: t("white"), dot: CAT_META.white.color },
+        { id: "blue", label: t("blue"), dot: CAT_META.blue.color }
+      ];
+
+      let listHtml = "";
+
+      if (state.progressView === "locations") {
+        listHtml = WARDS.map(ward => {
+          const wBags = filtered.filter(b => b.ward === ward);
+
+          if (ward === "General Ward B" && wBags.length === 0) {
+            const pillHtml = state.wardBState === "verified"
+              ? `<span class="pill pill-success">${icon("check", 12, 2.4)} Zero Waste Verified</span>`
+              : state.wardBState === "flagged"
+                ? `<span class="pill pill-warn">${icon("warning", 12, 2.2)} Audit Flagged</span>`
+                : `<span class="pill pill-warn"><span class="beacon beacon-warn"></span> Anomaly Alert</span>`;
+
+            return `
+              <div class="ward-card ${state.wardBState === "anomaly" ? "anomaly-card" : ""}">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                  <div class="font-display" style="font-size:15px; font-weight:700;">${ward}</div>
+                  ${pillHtml}
+                </div>
+                <div style="font-size:12.5px; color:var(--ink-secondary); line-height:1.4;">
+                  0 bags logged in 24h · Baseline average is 4 bags/day.
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                  <button type="button" class="btn btn-sm ${state.wardBState === "verified" ? "btn-soft-success" : "btn-secondary"} tactile" onclick="setWardBStatus('verified')">
+                    ${icon("check", 14, 2.4)}
+                    <span>Verify Zero Waste</span>
+                  </button>
+                  <button type="button" class="btn btn-sm ${state.wardBState === "flagged" ? "btn-warn" : "btn-soft-warn"} tactile" onclick="setWardBStatus('flagged')">
+                    ${icon("warning", 14, 2.2)}
+                    <span>Flag Audit</span>
+                  </button>
+                </div>
+              </div>
+            `;
+          }
+
+          const ws = calcStats(wBags);
+          const wOverdue = wBags.filter(b => b.status === "pending" && b.ageHours >= 36);
+          const isFocus = state.focusWard === ward;
+          const barColor = wOverdue.length > 0 ? "var(--warn)" : ws.pct === 100 ? "var(--success)" : ringColor;
+
+          return `
+            <div class="ward-card ${isFocus ? "focus-highlight" : ""}">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                <div class="font-display" style="font-size:15px; font-weight:700;">${ward}</div>
+                ${wOverdue.length > 0
+                  ? `<span class="pill pill-warn"><span class="beacon beacon-warn"></span>Overdue · ${wOverdue[0].ageHours}h</span>`
+                  : ws.pct === 100
+                    ? `<span class="pill pill-success">${icon("check", 12, 2.4)} 100% Done</span>`
+                    : `<span class="pill">${ws.picked}/${ws.total} Picked</span>`
+                }
+              </div>
+
+              <div style="display:flex; align-items:center; gap:9px;">
+                <div class="bar-track" style="flex:1;">
+                  <div class="bar-fill" style="width:${ws.pct}%; background:${barColor};"></div>
+                </div>
+                <span class="font-display" style="font-size:13px; font-weight:800; min-width:36px; text-align:right;">${ws.pct}%</span>
+              </div>
+
+              <div style="display:flex; justify-content:space-between; font-size:12px; color:var(--ink-secondary);">
+                <span>Picked: <strong style="color:var(--ink);">${ws.picked}</strong> · Left: <strong style="color:${ws.remaining > 0 ? "var(--warn)" : "var(--success)"};">${ws.remaining}</strong></span>
+                <span>${ws.weight} kg</span>
+              </div>
+
+              ${ws.remaining > 0 ? `
+                <button type="button" class="btn btn-sm btn-primary w-full tactile ripple-light" onclick="openScanner('${ward}', '${cat === "all" ? "" : cat}')">
+                  ${icon("qr", 15, 2.2)}
+                  <span>${t("scanToPick")} (${ws.remaining} left)</span>
+                </button>
+              ` : ""}
+            </div>
+          `;
+        }).join("");
+      } else {
+        const sorted = [...filtered].sort((a, b) => (a.status === "pending" ? -1 : 1) - (b.status === "pending" ? -1 : 1) || b.ageHours - a.ageHours);
+        listHtml = sorted.map(bag => {
+          const m = CAT_META[bag.category];
+          const isOverdue = bag.status === "pending" && bag.ageHours >= 36;
+          return `
+            <div class="bag-item-card ${isOverdue ? "overdue" : ""}">
+              <div style="display:flex; flex-direction:column; gap:3px; min-width:0;">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <span class="cat-dot" style="background:${m.color}; border:${bag.category === "white" ? "1.5px solid #44555E" : "none"};"></span>
+                  <span class="font-display" style="font-size:13.5px; font-weight:700;">${bag.id}</span>
+                  ${isOverdue
+                    ? `<span class="pill pill-warn" style="padding:2px 7px; font-size:10px;">Overdue · ${bag.ageHours}h</span>`
+                    : bag.status === "pending"
+                      ? `<span class="pill" style="padding:2px 7px; font-size:10px;">Ready</span>`
+                      : ""
+                  }
+                  ${bag.syncState === "queued" ? `<span class="pill pill-warn" style="padding:2px 7px; font-size:10px;">Queued</span>` : ""}
+                </div>
+                <div style="font-size:12px; color:var(--ink-secondary);">
+                  ${bag.ward} · ${bag.weight} kg · ${bag.ageHours}h old
+                </div>
+              </div>
+
+              ${bag.status === "picked"
+                ? `<span class="pill pill-success" style="flex-shrink:0;">${icon("check", 12, 2.4)} Picked</span>`
+                : `<button type="button" class="btn btn-sm btn-primary tactile ripple-light" style="flex-shrink:0;" onclick="quickScanBagId('${bag.id}')">${icon("qr", 14, 2.2)} Scan</button>`
+              }
+            </div>
+          `;
+        }).join("");
+      }
+
+      const radius = 33;
+      const circumference = (2 * Math.PI * radius).toFixed(2);
+
+      return `
+        <div class="chip-strip">
+          ${filterItems.map(f => `
+            <button type="button" class="filter-chip tactile ${cat === f.id ? "active" : ""}" onclick="setProgressCat('${f.id}')">
+              ${f.dot ? `<span class="cat-dot" style="background:${f.dot};"></span>` : ""}
+              <span>${f.label}</span>
+            </button>
+          `).join("")}
+        </div>
+
+        <div class="segmented ${state.progressView === "bags" ? "pos-1" : ""}">
+          <div class="segmented-indicator"></div>
+          <button type="button" class="segmented-btn ${state.progressView === "locations" ? "active" : ""}" onclick="setProgressView('locations')">${t("byLocations")}</button>
+          <button type="button" class="segmented-btn ${state.progressView === "bags" ? "active" : ""}" onclick="setProgressView('bags')">${t("allBags")} (${filtered.length})</button>
+        </div>
+
+        <div class="card summary-ring-card">
+          <div class="ring-wrap">
+            <svg width="80" height="80" viewBox="0 0 80 80">
+              <circle class="ring-bg" cx="40" cy="40" r="${radius}"></circle>
+              <circle class="ring-progress" id="summaryProgressRing" cx="40" cy="40" r="${radius}"
+                data-pct="${summary.pct}"
+                data-circ="${circumference}"
+                style="stroke:${ringColor}; stroke-dasharray:${circumference}; stroke-dashoffset:${circumference};"></circle>
+            </svg>
+            <div class="ring-label">${summary.pct}%</div>
+          </div>
+
+          <div style="flex:1; display:flex; flex-direction:column; gap:7px;">
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:7px;">
+              <div style="background:var(--success-tint); border-radius:11px; padding:7px 9px;">
+                <div style="font-size:11px; color:var(--success); font-weight:700;">Picked Up</div>
+                <div class="font-display" style="font-size:20px; font-weight:800; color:var(--success);">${summary.picked}</div>
+              </div>
+              <div style="background:${summary.remaining > 0 ? "var(--warn-tint)" : "var(--bg-app)"}; border-radius:11px; padding:7px 9px;">
+                <div style="font-size:11px; color:${summary.remaining > 0 ? "var(--warn)" : "var(--ink-secondary)"}; font-weight:700;">Remaining</div>
+                <div class="font-display" style="font-size:20px; font-weight:800; color:${summary.remaining > 0 ? "var(--warn)" : "var(--ink)"};">${summary.remaining}</div>
+              </div>
+            </div>
+            <div style="font-size:12px; color:var(--ink-secondary); display:flex; justify-content:space-between;">
+              <span>Total Weight Logged</span>
+              <strong style="color:var(--ink);">${summary.weight} kg</strong>
+            </div>
+          </div>
+        </div>
+
+        ${listHtml}
+      `;
+    }
+
+    function animateProgressRing() {
+      const ring = document.getElementById("summaryProgressRing");
+      if (!ring) return;
+      const pct = Number(ring.dataset.pct || 0);
+      const circ = Number(ring.dataset.circ || 207.3);
+      const targetOffset = circ - (pct / 100) * circ;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          ring.style.strokeDashoffset = targetOffset;
+        });
+      });
+    }
+
+    function setProgressCat(cat) {
+      TactileAudio.tap();
+      state.progressCategory = cat;
+      state.focusWard = null;
+      renderApp(false);
+    }
+
+    function setProgressView(view) {
+      TactileAudio.toggle();
+      state.progressView = view;
+      renderApp(false);
+    }
+
+    function setWardBStatus(status) {
+      state.wardBState = status;
+      if (status === "verified") {
+        TactileAudio.success();
+        showToast("General Ward B verified as Zero Waste Day", "success");
+      } else {
+        TactileAudio.warn();
+        showToast("Audit flag raised for General Ward B", "warn");
+      }
+      renderApp(false);
+    }
+
+    /* ==========================================================================
+       11. SCREEN 4: IFRAME-SAFE QR SCANNER OVERLAY
+       ========================================================================== */
+    function updateThemeColor(hex) {
+      const meta = document.getElementById("metaThemeColor");
+      if (meta) meta.setAttribute("content", hex);
+    }
+
+    function openScanner(targetWard = null, targetCat = null) {
+      TactileAudio.tap();
+      state.scannerOpen = true;
+      state.scannerManualMode = false;
+      state.scannerLocked = false;
+      state.scannedBag = null;
+      state.scanWeightStr = "";
+      state.scanCheck1 = false;
+      state.scanCheck2 = false;
+      state.scanPhotoProof = false;
+
+      const ov = document.getElementById("scannerOverlay");
+      ov.classList.add("open");
+      ov.setAttribute("aria-hidden", "false");
+      updateThemeColor("#0F171D");
+
+      renderScanner();
+
+      if (targetWard) {
+        const match = state.bags.find(b => b.status === "pending" && b.ward === targetWard && (!targetCat || b.category === targetCat))
+          || state.bags.find(b => b.status === "pending" && b.ward === targetWard);
+        if (match) {
+          setTimeout(() => triggerScanLock(match.id), 340);
+        }
+      }
+    }
+
+    function quickScanBagId(bagId) {
+      openScanner();
+      setTimeout(() => triggerScanLock(bagId), 280);
+    }
+
+    function closeScanner(playAudio = true) {
+      if (playAudio) TactileAudio.tap();
+      state.scannerOpen = false;
+      state.scannerLocked = false;
+      state.scannedBag = null;
+      const ov = document.getElementById("scannerOverlay");
+      ov.classList.remove("open");
+      ov.setAttribute("aria-hidden", "true");
+      updateThemeColor("#F4F6F7");
+    }
+
+    function triggerScanLock(bagId) {
+      const bag = state.bags.find(b => b.id === bagId);
+      if (!bag) return;
+
+      TactileAudio.scanLock();
+      state.scannerLocked = true;
+      const vf = document.getElementById("vfBox");
+      const flash = document.getElementById("vfFlash");
+      if (vf) vf.classList.add("locked");
+      if (flash) {
+        flash.classList.remove("pulse");
+        void flash.offsetWidth;
+        flash.classList.add("pulse");
+      }
+
+      setTimeout(() => {
+        state.scannerManualMode = false;
+        state.scannedBag = { ...bag };
+        state.scanWeightStr = String(bag.weight);
+        state.scanCheck1 = false;
+        state.scanCheck2 = false;
+        state.scanPhotoProof = false;
+        renderScanner();
+      }, 220);
+    }
+
+    function dismissScanSheet() {
+      TactileAudio.tap();
+      state.scannedBag = null;
+      state.scannerLocked = false;
+      renderScanner();
+    }
+
+    function toggleScannerManual() {
+      TactileAudio.tap();
+      state.scannerManualMode = !state.scannerManualMode;
+      if (state.scannerManualMode) {
+        state.scannedBag = null;
+        state.scannerLocked = false;
+      }
+      renderScanner();
+    }
+
+    function loadManualBag() {
+      const idVal = (document.getElementById("manualIdField").value || "").trim() || "#BMW-WB-88914";
+      const catVal = document.getElementById("manualCatField").value;
+      const wardVal = document.getElementById("manualWardField").value;
+      const formatted = idVal.startsWith("#") ? idVal : `#${idVal}`;
+      TactileAudio.scanLock();
+      state.scannedBag = {
+        id: formatted,
+        category: catVal,
+        ward: wardVal,
+        weight: 2.4,
+        ageHours: 1,
+        status: "pending",
+        isManualNew: true
+      };
+      state.scanWeightStr = "2.4";
+      state.scannerManualMode = false;
+      state.scannerLocked = true;
+      renderScanner();
+    }
+
+    function pressScanKey(k) {
+      TactileAudio.tap();
+      let str = state.scanWeightStr || "";
+      if (k === "DEL") str = str.slice(0, -1);
+      else if (k === ".") {
+        if (!str.includes(".")) str = (str || "0") + ".";
+      } else {
+        if (str.length < 5) str += k;
+      }
+      state.scanWeightStr = str;
+      const field = document.getElementById("scanWeightInput");
+      if (field) field.value = str;
+      updateConfirmBtnState();
+    }
+
+    function updateConfirmBtnState() {
+      const btn = document.getElementById("confirmPickupBtn");
+      if (!btn) return;
+      btn.disabled = !(state.scanCheck1 && state.scanCheck2 && (parseFloat(state.scanWeightStr) > 0));
+    }
+
+    function confirmBagPickup() {
+      if (!state.scannedBag || !state.scanCheck1 || !state.scanCheck2) return;
+      const wt = parseFloat(state.scanWeightStr) || state.scannedBag.weight || 1.0;
+      const syncState = state.isOffline ? "queued" : "synced";
+      const nowStr = timeNowStr();
+
+      if (state.scannedBag.isManualNew) {
+        state.bags.unshift({
+          id: state.scannedBag.id,
+          category: state.scannedBag.category,
+          ward: state.scannedBag.ward,
+          weight: Number(wt.toFixed(1)),
+          ageHours: 0,
+          status: "picked",
+          pickedAt: nowStr,
+          syncState
+        });
+      } else {
+        const idx = state.bags.findIndex(b => b.id === state.scannedBag.id);
+        if (idx !== -1) {
+          state.bags[idx].status = "picked";
+          state.bags[idx].weight = Number(wt.toFixed(1));
+          state.bags[idx].pickedAt = nowStr;
+          state.bags[idx].syncState = syncState;
+        }
+      }
+
+      if (state.isOffline) {
+        TactileAudio.warn();
+        state.offlineQueue.unshift({
+          type: "Bag Pickup",
+          ref: state.scannedBag.id,
+          detail: `${CAT_META[state.scannedBag.category].id.toUpperCase()} · ${state.scannedBag.ward} · ${wt.toFixed(1)} kg`,
+          time: nowStr
+        });
+        showToast(`Queued offline · ${state.scannedBag.id} (${state.offlineQueue.length} pending)`, "warn");
+      } else {
+        TactileAudio.success();
+        state.lastSyncTime = nowStr;
+        showToast(`Pickup logged · ${state.scannedBag.id} (${wt.toFixed(1)} kg)`, "success");
+      }
+
+      closeScanner(false);
+      renderApp(false);
+    }
+
+    function renderScanner() {
+      const ov = document.getElementById("scannerOverlay");
+      const pending = state.bags.filter(b => b.status === "pending");
+      const sortedPending = [...pending].sort((a, b) => b.ageHours - a.ageHours).slice(0, 5);
+
+      const offlineStatusHtml = state.isOffline
+        ? `<span class="pill pill-warn" style="background:rgba(154,74,6,0.26); color:#FDBA74; border-color:rgba(253,186,116,0.36);"><span class="beacon beacon-warn"></span>Offline Queue · ${state.offlineQueue.length} pending</span>`
+        : `<span class="pill pill-success" style="background:rgba(46,107,69,0.28); color:#86EFAC; border-color:rgba(134,239,172,0.32);"><span class="beacon beacon-success"></span>CPCB Live Sync Active</span>`;
+
+      let sheetHtml = "";
+      if (state.scannedBag) {
+        const bag = state.scannedBag;
+        const m = CAT_META[bag.category];
+        const canSubmit = state.scanCheck1 && state.scanCheck2 && (parseFloat(state.scanWeightStr) > 0);
+
+        sheetHtml = `
+          <div class="scan-sheet-backdrop visible" onclick="if(event.target === this) dismissScanSheet()">
+            <div class="scan-sheet">
+              <div class="sheet-head-fixed">
+                <div class="sheet-handle"></div>
+                <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:9px;">
+                  <div>
+                    <div class="font-display" style="font-size:17px; font-weight:800;">${bag.id}</div>
+                    <div style="font-size:12.5px; color:var(--ink-secondary); margin-top:1px;">
+                      ${bag.ward} ${bag.ageHours >= 36 ? `<strong style="color:var(--warn);">· ${bag.ageHours}h Overdue</strong>` : ""}
+                    </div>
+                  </div>
+                  <span class="pill" style="background:${m.tint}; color:${m.color}; border-color:${m.border};">
+                    ${icon(m.icon, 13, 2.2)} ${t(bag.category)}
+                  </span>
+                </div>
+              </div>
+
+              <div class="sheet-body-scroll">
+                <!-- Weight Input + Bluetooth / Glove Keypad Fallback -->
+                <div style="background:var(--bg-app); border:1px solid var(--border-hairline); border-radius:14px; padding:11px;">
+                  <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:7px; gap:6px;">
+                    <span class="font-display" style="font-size:12px; font-weight:700;">Weight (kg)</span>
+                    ${state.btDisconnected
+                      ? `<span class="pill pill-warn" style="padding:3px 7px; font-size:10.5px;">${icon("bluetoothOff", 11, 2.2)} BT Offline · Keypad</span>`
+                      : `<span class="pill pill-success" style="padding:3px 7px; font-size:10.5px;">${icon("bluetooth", 11, 2.2)} BT Scale Ready</span>`
+                    }
+                  </div>
+
+                  <div style="display:flex; gap:7px; align-items:center;">
+                    <input id="scanWeightInput" class="field-input font-display" style="font-size:19px; font-weight:800; text-align:center;" type="text" inputmode="decimal" value="${state.scanWeightStr}" oninput="state.scanWeightStr = this.value; updateConfirmBtnState();" />
+                    <button type="button" class="btn btn-sm btn-secondary tactile" style="flex-shrink:0;" onclick="state.btDisconnected = !state.btDisconnected; TactileAudio.toggle(); renderScanner();">
+                      ${state.btDisconnected ? "Reconnect BT" : "Keypad"}
+                    </button>
+                  </div>
+
+                  ${state.btDisconnected ? `
+                    <div class="keypad-grid">
+                      ${["1","2","3","4","5","6","7","8","9",".","0","DEL"].map(k => `
+                        <button type="button" class="keypad-btn tactile" onclick="pressScanKey('${k}')">
+                          ${k === "DEL" ? icon("backspace", 18, 2) : k}
+                        </button>
+                      `).join("")}
+                    </div>
+                  ` : ""}
+                </div>
+
+                <!-- 2-Tap Segregation Verification Checklist -->
+                <div style="display:flex; flex-direction:column; gap:7px;">
+                  <div class="font-display" style="font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; color:var(--ink-secondary);">
+                    2-Tap Segregation Verification
+                  </div>
+
+                  <button type="button" class="verify-row tactile ${state.scanCheck1 ? "checked" : ""}" onclick="state.scanCheck1 = !state.scanCheck1; TactileAudio.toggle(); renderScanner();">
+                    <span class="check-circle">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline class="check-stroke" points="20 6 9 17 4 12"></polyline>
+                      </svg>
+                    </span>
+                    <span>${m.checkPrompt}</span>
+                  </button>
+
+                  <button type="button" class="verify-row tactile ${state.scanCheck2 ? "checked" : ""}" onclick="state.scanCheck2 = !state.scanCheck2; TactileAudio.toggle(); renderScanner();">
+                    <span class="check-circle">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline class="check-stroke" points="20 6 9 17 4 12"></polyline>
+                      </svg>
+                    </span>
+                    <span>Sealed &amp; under 75% (3/4) capacity</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="sheet-foot-fixed">
+                <div style="display:flex; gap:8px;">
+                  <button type="button" class="btn ${state.scanPhotoProof ? "btn-soft-success" : "btn-secondary"} tactile" style="flex:0 0 auto;" onclick="state.scanPhotoProof = !state.scanPhotoProof; TactileAudio.tap(); renderScanner();">
+                    ${icon(state.scanPhotoProof ? "check" : "camera", 16, 2.2)}
+                    <span>${state.scanPhotoProof ? "Photo OK" : "Photo"}</span>
+                  </button>
+                  <button id="confirmPickupBtn" type="button" class="btn btn-primary tactile ripple-light" style="flex:1;" ${canSubmit ? "" : "disabled"} onclick="confirmBagPickup()">
+                    <span>Confirm Pickup</span>
+                    ${icon("chevronRight", 17, 2.2)}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (state.scannerManualMode) {
+        sheetHtml = `
+          <div class="scan-sheet-backdrop visible" onclick="if(event.target === this) toggleScannerManual()">
+            <div class="scan-sheet">
+              <div class="sheet-head-fixed">
+                <div class="sheet-handle"></div>
+                <div style="display:flex; align-items:center; justify-content:space-between;">
+                  <h2 style="font-size:16.5px; font-weight:800;">Manual CPCB Barcode Entry</h2>
+                  <button type="button" class="icon-btn tactile" onclick="toggleScannerManual()">${icon("x", 17, 2.2)}</button>
+                </div>
+              </div>
+              <div class="sheet-body-scroll">
+                <div style="font-size:12px; color:var(--ink-secondary);">Fallback for damp, wrinkled, or unreadable barcode stickers.</div>
+                <div>
+                  <label class="field-label">Package Barcode ID</label>
+                  <input id="manualIdField" class="field-input" value="#BMW-WB-88914" />
+                </div>
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:9px;">
+                  <div>
+                    <label class="field-label">Category</label>
+                    <select id="manualCatField" class="field-input">
+                      <option value="yellow">Yellow</option>
+                      <option value="red">Red</option>
+                      <option value="white">White</option>
+                      <option value="blue">Blue</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="field-label">Ward</label>
+                    <select id="manualWardField" class="field-input">
+                      ${WARDS.map(w => `<option value="${w}">${w}</option>`).join("")}
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="sheet-foot-fixed">
+                <button type="button" class="btn btn-primary w-full tactile ripple-light" onclick="loadManualBag()">Verify Package Details</button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      ov.innerHTML = `
+        <div class="scanner-head">
+          <button type="button" class="scanner-ctrl-btn tactile ripple-light" onclick="closeScanner()" aria-label="Close Scanner">
+            ${icon("x", 18, 2.2)}
+          </button>
+          <div class="font-display" style="font-size:15px; font-weight:700;">Scan BMW Package</div>
+          <button type="button" class="scanner-ctrl-btn tactile ${state.scannerFlash ? "flash-on" : ""}" onclick="state.scannerFlash = !state.scannerFlash; TactileAudio.toggle(); renderScanner();">
+            ${icon("flash", 14, 2.2)}
+            <span>${state.scannerFlash ? "On" : "Flash"}</span>
+          </button>
+        </div>
+
+        <div class="scanner-stage">
+          <div>
+            <div style="font-size:10.5px; color:rgba(255,255,255,0.65); margin-bottom:7px; font-family:var(--font-display); font-weight:600; letter-spacing:0.05em; text-transform:uppercase;">
+              Quick-Scan Pending Bags
+            </div>
+            <div class="sim-chip-row">
+              ${sortedPending.length ? sortedPending.map(b => `
+                <button type="button" class="scan-sim-chip tactile ripple-light" onclick="triggerScanLock('${b.id}')">
+                  <span class="cat-dot" style="background:${CAT_META[b.category].color};"></span>
+                  <span>${b.id.slice(-6)} · ${b.ward.split(" ")[0]} ${b.ageHours >= 36 ? `(${b.ageHours}h!)` : ""}</span>
+                </button>
+              `).join("") : `<div style="font-size:12px; color:#86EFAC;">All scheduled bags scanned! Use manual entry below to log a new package.</div>`}
+            </div>
+          </div>
+
+          <div class="viewfinder ${state.scannerFlash ? "torch-active" : ""} ${state.scannerLocked ? "locked" : ""}" id="vfBox">
+            <div class="vf-flash" id="vfFlash"></div>
+            <div class="vf-reticle">
+              <span class="vf-corner vf-tl"></span>
+              <span class="vf-corner vf-tr"></span>
+              <span class="vf-corner vf-bl"></span>
+              <span class="vf-corner vf-br"></span>
+              <div class="laser-beam"></div>
+              <span class="font-display" style="font-size:10.5px; color:rgba(255,255,255,0.58); letter-spacing:0.08em;">CPCB QR / BARCODE</span>
+            </div>
+            ${offlineStatusHtml}
+          </div>
+
+          <button type="button" class="scanner-ctrl-btn w-full tactile ripple-light" style="min-height:46px; flex-shrink:0; border:1px dashed rgba(255,255,255,0.28);" onclick="toggleScannerManual()">
+            ${icon("clipboard", 15, 2)}
+            <span>Enter ID Manually (Torn / Damp Label)</span>
+          </button>
+        </div>
+
+        ${sheetHtml}
+      `;
+    }
+
+    /* ==========================================================================
+       12. SCREEN 5: ANNEXURE & EMERGENCY PROTOCOLS
+       ========================================================================== */
+    function renderAnnexure() {
+      let tabHtml = "";
+
+      if (state.annexureTab === "guide") {
+        const q = (state.guideSearch || "").trim().toLowerCase();
+        const guideData = [
+          {
+            key: "yellow",
+            title: "Yellow · Infectious & Soiled",
+            dos: ["Anatomical & pathological waste", "Soiled cotton, dressings, gauze", "Expired / discarded & cytotoxic drugs"],
+            donts: ["Contaminated gloves or IV tubing", "Metal needles or glass vials", "Unsoiled packaging or paper"]
+          },
+          {
+            key: "red",
+            title: "Red · Contaminated Recyclables",
+            dos: ["Contaminated gloves & aprons", "IV sets, catheters, urine bags", "Syringes WITHOUT fixed needles"],
+            donts: ["Needles, blades, or glass", "Soiled dressings or body tissue", "General office waste"]
+          },
+          {
+            key: "white",
+            title: "White · Puncture-Proof Sharps",
+            dos: ["Needles & fixed-needle syringes", "Scalpels, lancets, surgical blades", "Puncture-causing metal sharps"],
+            donts: ["Glass ampoules or vials (use Blue)", "Plastic tubing or cotton swabs", "Never recap or bend needles"]
+          },
+          {
+            key: "blue",
+            title: "Blue · Glassware & Implants",
+            dos: ["Broken or intact glass vials", "Medicine ampoules & slides", "Metallic body implants"],
+            donts: ["Cytotoxic glass vials (use Yellow)", "Plastic syringes or tubing", "Metal needles (use White)"]
+          }
+        ].filter(g => !q || g.title.toLowerCase().includes(q) || g.dos.some(x => x.toLowerCase().includes(q)) || g.donts.some(x => x.toLowerCase().includes(q)));
+
+        tabHtml = `
+          <div style="position:relative; margin-bottom:11px;">
+            <span style="position:absolute; left:13px; top:50%; transform:translateY(-50%); color:var(--ink-secondary); display:flex;">${icon("search", 16, 2)}</span>
+            <input class="field-input" style="padding-left:40px;" type="text" placeholder="Search item (gloves, vials, needles...)" value="${state.guideSearch}" oninput="state.guideSearch = this.value; renderAnnexureGuideList();" />
+          </div>
+
+          <div class="card" style="background:var(--warn-tint); border-color:var(--warn-border); margin-bottom:11px;">
+            <div style="display:flex; align-items:center; gap:7px; color:var(--warn); margin-bottom:5px;">
+              ${icon("warning", 16, 2.2)}
+              <span class="font-display" style="font-size:13px; font-weight:700;">Common Mix-Ups &amp; Disinfection Ratios</span>
+            </div>
+            <div style="font-size:12px; color:var(--ink); line-height:1.45; display:flex; flex-direction:column; gap:4px;">
+              <div><strong>Gloves &amp; IV Tubing → Red</strong> (not Yellow).</div>
+              <div><strong>Broken Glass Vials → Blue</strong> puncture-proof cardboard box.</div>
+              <div><strong>Liquid / Lab Effluent → 1–2% Sodium Hypochlorite</strong> for at least 30 minutes before ETP discharge.</div>
+            </div>
+          </div>
+
+          <div id="annexureGuideList">
+            ${buildGuideCardsHtml(guideData)}
+          </div>
+        `;
+      } else {
+        const protocols = [
+          {
+            id: "needlestick",
+            title: "Needle-Stick / Sharps Cut",
+            sub: "Immediate wash & 2-hour PEP window",
+            ic: "syringe",
+            steps: [
+              "Wash puncture site immediately with soap and running water for 5 minutes.",
+              "Do NOT squeeze, scrub, or suck the wound; avoid harsh bleach on skin.",
+              "Cover with waterproof dressing and report immediately for HIV PEP & Hep-B check within 2 hours."
+            ]
+          },
+          {
+            id: "bloodspill",
+            title: "Blood / Body Fluid Spill",
+            sub: "1–2% Hypochlorite & Yellow bag containment",
+            ic: "droplet",
+            steps: [
+              "Isolate spill zone, place caution sign, and put on heavy-duty gloves, mask, and apron.",
+              "Cover spill with absorbent towels and pour freshly prepared 1–2% Sodium Hypochlorite.",
+              "Wait 30 minutes contact time, scoop safely into a Yellow bag, and mop with detergent."
+            ]
+          },
+          {
+            id: "mercury",
+            title: "Mercury / Chemical Spill",
+            sub: "Ventilate & zero-vacuum bead recovery",
+            ic: "thermometer",
+            steps: [
+              "Evacuate immediate area and ventilate room; NEVER sweep or vacuum mercury droplets.",
+              "Gather silver beads gently using stiff cardboard or a needle-less syringe into a water-sealed jar.",
+              "Label jar as Hazardous Mercury Waste, store separately, and file statutory Form I."
+            ]
+          }
+        ];
+
+        tabHtml = `
+          <button type="button" class="btn btn-warn w-full tactile ripple-light" style="margin-bottom:13px;" onclick="openFormISheet()">
+            ${icon("shieldAlert", 18, 2.2)}
+            <span>${t("reportForm1")}</span>
+          </button>
+
+          <div class="section-row" style="margin-top:2px;">
+            <h2 class="section-title">Emergency Action Checklists</h2>
+            <span class="section-meta">Tap steps as done</span>
+          </div>
+
+          ${protocols.map(p => {
+            const isOpen = state.openProtocol === p.id;
+            const doneCount = p.steps.filter((_, i) => state.checkedSteps[`${p.id}-${i}`]).length;
+            return `
+              <div class="accordion-card ${isOpen ? "open" : ""}">
+                <button type="button" class="accordion-trigger tactile" onclick="toggleEmergencyCard('${p.id}')">
+                  <div style="display:flex; align-items:center; gap:10px;">
+                    <div class="cat-icon-badge" style="background:var(--warn-tint); color:var(--warn); border:1px solid var(--warn-border);">
+                      ${icon(p.ic, 18, 2)}
+                    </div>
+                    <div>
+                      <div class="font-display" style="font-size:14.5px; font-weight:700;">${p.title}</div>
+                      <div style="font-size:11.5px; color:var(--ink-secondary); margin-top:1px;">
+                        ${doneCount > 0 ? `<strong style="color:var(--success);">${doneCount}/${p.steps.length} steps completed</strong>` : p.sub}
+                      </div>
+                    </div>
+                  </div>
+                  <span class="accordion-chevron">${icon("chevronDown", 17, 2.2)}</span>
+                </button>
+
+                <div class="accordion-body-wrap">
+                  <div class="accordion-body">
+                    <div class="accordion-inner">
+                      ${p.steps.map((step, idx) => {
+                        const key = `${p.id}-${idx}`;
+                        const done = !!state.checkedSteps[key];
+                        return `
+                          <button type="button" class="step-check-item tactile ${done ? "done" : ""}" onclick="toggleProtocolStep('${key}')">
+                            <span class="step-num-dot">${done ? icon("check", 12, 2.6) : idx + 1}</span>
+                            <span class="step-text">${step}</span>
+                          </button>
+                        `;
+                      }).join("")}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        `;
+      }
+
+      return `
+        <div class="segmented warn-active ${state.annexureTab === "emergencies" ? "pos-1" : ""}">
+          <div class="segmented-indicator"></div>
+          <button type="button" class="segmented-btn ${state.annexureTab === "guide" ? "active" : ""}" onclick="setAnnexureTab('guide')">
+            ${icon("clipboard", 14, 2)}
+            <span>${t("wasteGuide")}</span>
+          </button>
+          <button type="button" class="segmented-btn ${state.annexureTab === "emergencies" ? "active" : ""}" onclick="setAnnexureTab('emergencies')">
+            ${icon("shieldAlert", 14, 2)}
+            <span>${t("emergencies")}</span>
+          </button>
+        </div>
+
+        ${tabHtml}
+      `;
+    }
+
+    function buildGuideCardsHtml(guideData) {
+      if (!guideData.length) {
+        return `<div class="card" style="text-align:center; color:var(--ink-secondary); font-size:12.5px;">No matching item found. Try "gloves", "vials", or "needles".</div>`;
+      }
+      return guideData.map(g => {
+        const m = CAT_META[g.key];
+        return `
+          <div class="card" style="margin-bottom:9px; border-left:4px solid ${m.color};">
+            <div style="display:flex; align-items:center; gap:9px;">
+              <div class="cat-icon-badge" style="width:32px; height:32px; background:${m.tint}; color:${m.color}; border:1px solid ${m.border};">
+                ${icon(m.icon, 16, 2)}
+              </div>
+              <div>
+                <div class="font-display" style="font-size:14px; font-weight:700;">${g.title}</div>
+                <div style="font-size:11px; color:var(--ink-secondary);">${m.treatment}</div>
+              </div>
+            </div>
+
+            <div class="do-dont-pair">
+              <div class="do-col">
+                <div class="font-display" style="font-size:10.5px; font-weight:700; color:var(--success); margin-bottom:4px; display:flex; align-items:center; gap:4px;">
+                  ${icon("check", 11, 2.5)} DO PUT IN
+                </div>
+                ${g.dos.map(d => `<div style="margin-bottom:2px;">• ${d}</div>`).join("")}
+              </div>
+              <div class="dont-col">
+                <div class="font-display" style="font-size:10.5px; font-weight:700; color:var(--warn); margin-bottom:4px; display:flex; align-items:center; gap:4px;">
+                  ${icon("x", 11, 2.5)} DO NOT PUT
+                </div>
+                ${g.donts.map(d => `<div style="margin-bottom:2px;">• ${d}</div>`).join("")}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderAnnexureGuideList() {
+      const container = document.getElementById("annexureGuideList");
+      if (!container) return;
+      const q = (state.guideSearch || "").trim().toLowerCase();
+      const raw = [
+        { key: "yellow", title: "Yellow · Infectious & Soiled", dos: ["Anatomical & pathological waste", "Soiled cotton, dressings, gauze", "Expired / discarded & cytotoxic drugs"], donts: ["Contaminated gloves or IV tubing", "Metal needles or glass vials", "Unsoiled packaging or paper"] },
+        { key: "red", title: "Red · Contaminated Recyclables", dos: ["Contaminated gloves & aprons", "IV sets, catheters, urine bags", "Syringes WITHOUT fixed needles"], donts: ["Needles, blades, or glass", "Soiled dressings or body tissue", "General office waste"] },
+        { key: "white", title: "White · Puncture-Proof Sharps", dos: ["Needles & fixed-needle syringes", "Scalpels, lancets, surgical blades", "Puncture-causing metal sharps"], donts: ["Glass ampoules or vials (use Blue)", "Plastic tubing or cotton swabs", "Never recap or bend needles"] },
+        { key: "blue", title: "Blue · Glassware & Implants", dos: ["Broken or intact glass vials", "Medicine ampoules & slides", "Metallic body implants"], donts: ["Cytotoxic glass vials (use Yellow)", "Plastic syringes or tubing", "Metal needles (use White)"] }
+      ].filter(g => !q || g.title.toLowerCase().includes(q) || g.dos.some(x => x.toLowerCase().includes(q)) || g.donts.some(x => x.toLowerCase().includes(q)));
+      container.innerHTML = buildGuideCardsHtml(raw);
+    }
+
+    function setAnnexureTab(tab) {
+      TactileAudio.toggle();
+      state.annexureTab = tab;
+      stopSpeech(false);
+      renderApp(false);
+    }
+
+    function toggleEmergencyCard(id) {
+      TactileAudio.tap();
+      state.openProtocol = state.openProtocol === id ? null : id;
+      renderApp(false);
+    }
+
+    function toggleProtocolStep(key) {
+      TactileAudio.toggle();
+      state.checkedSteps[key] = !state.checkedSteps[key];
+      renderApp(false);
+    }
+
+    function toggleAudioGuide() {
+      TactileAudio.tap();
+      if (state.isSpeaking) {
+        stopSpeech(true);
+        return;
+      }
+      state.isSpeaking = true;
+      const script = state.annexureTab === "guide"
+        ? "BioTrack Schedule One segregation guide. Yellow bag for soiled dressings and expired medicines. Red bag for contaminated gloves, IV tubing, and recyclable plastics. White puncture-proof box for metal sharps and needles. Blue box for glass vials and implants. Pre-treat liquid waste with one to two percent sodium hypochlorite for thirty minutes."
+        : "Emergency biomedical safety protocol. For needle-stick cuts, wash immediately with soap and running water for five minutes, never squeeze the wound, and report for PEP within two hours. For blood spills, apply one to two percent sodium hypochlorite, wait thirty minutes, and dispose in a yellow bag.";
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(script);
+          u.rate = 0.96;
+          u.onend = () => {
+            state.isSpeaking = false;
+            if (state.activeScreen === "annexure") renderApp(false);
+          };
+          window.speechSynthesis.speak(u);
+        }
+      } catch (e) {}
+      showToast("Audio safety readout active");
+      renderApp(false);
+    }
+
+    function stopSpeech(shouldRender = true) {
+      if (!state.isSpeaking) return;
+      state.isSpeaking = false;
+      try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
+      if (shouldRender && state.activeScreen === "annexure") renderApp(false);
+    }
+
+    /* ==========================================================================
+       13. SCREEN 6: PROFILE & OFFLINE SYNC HUB
+       ========================================================================== */
+    function renderProfile() {
+      const roleMap = { ward: "Ward / Nurse", driver: "Pickup Driver", admin: "Admin / Lab", home: "Home / Clinic" };
+
+      return `
+        <div class="card" style="margin-bottom:11px;">
+          <div style="display:flex; align-items:center; gap:11px;">
+            <div style="width:44px; height:44px; border-radius:14px; background:var(--ink); color:#FFFFFF; display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:16px; font-weight:800; flex-shrink:0;">
+              SC
+            </div>
+            <div style="min-width:0;">
+              <div class="font-display" style="font-size:15.5px; font-weight:800;">${state.staffName}</div>
+              <div style="font-size:12px; color:var(--ink-secondary);">${roleMap[state.role]} · ${state.staffId}</div>
+              <div style="font-size:11.5px; color:var(--ink-secondary); margin-top:1px;">${state.facility}</div>
+            </div>
+          </div>
+
+          <div style="margin-top:11px; padding:9px 11px; border-radius:11px; background:var(--success-tint); border:1px solid var(--success-border); display:flex; align-items:center; gap:8px;">
+            <span style="color:var(--success); display:flex; flex-shrink:0;">${icon("shieldCheck", 18, 2.2)}</span>
+            <div>
+              <div class="font-display" style="font-size:12.5px; font-weight:700; color:var(--success);">Hepatitis B &amp; Tetanus Compliant</div>
+              <div style="font-size:11px; color:var(--ink-secondary);">Statutory immunization verified through Oct 2027</div>
+            </div>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-top:11px;">
+            <button type="button" class="btn btn-sm btn-secondary tactile" style="flex:1;" onclick="openFacilitySheet()">Switch Facility</button>
+            <button type="button" class="btn btn-sm btn-soft-warn tactile" style="flex:1;" onclick="navigateTo('login')">
+              ${icon("logout", 14, 2.2)}
+              <span>${t("switchLogout")}</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:11px; ${state.offlineQueue.length > 0 ? "border-color:var(--warn-border); background:#FFFBF7;" : ""}">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:9px;">
+            <div style="display:flex; align-items:center; gap:7px;">
+              <span style="color:${state.isOffline ? "var(--warn)" : "var(--success)"}; display:flex;">${icon(state.isOffline ? "cloudOff" : "cloud", 18, 2)}</span>
+              <span class="font-display" style="font-size:15px; font-weight:700;">Live Sync Engine</span>
+            </div>
+            <span class="pill ${state.isOffline ? "pill-warn" : "pill-success"}">
+              <span class="beacon ${state.isOffline ? "beacon-warn" : "beacon-success"}"></span>
+              ${state.isOffline ? "Offline Queue" : "Online"}
+            </span>
+          </div>
+
+          <div style="font-size:12px; color:var(--ink-secondary); margin-bottom:9px;">
+            Pending items: <strong style="color:var(--ink);">${state.offlineQueue.length}</strong> · Last synced: ${state.lastSyncTime}
+          </div>
+
+          ${state.isSyncing ? `
+            <div style="margin-bottom:10px; padding:10px 11px; border-radius:11px; background:var(--bg-app);">
+              <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:700; margin-bottom:6px;">
+                <span>${state.syncStepLabel}</span>
+                <span>${state.syncProgressPct}%</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${state.syncProgressPct}%; background:var(--success);"></div>
+              </div>
+            </div>
+          ` : ""}
+
+          ${state.offlineQueue.length > 0 ? `
+            <div style="display:flex; flex-direction:column; gap:6px; margin-bottom:11px;">
+              ${state.offlineQueue.map(q => `
+                <div style="background:var(--surface); border:1px solid var(--border-hairline); border-radius:11px; padding:9px 11px; display:flex; align-items:center; justify-content:space-between; gap:8px;">
+                  <div>
+                    <div class="font-display" style="font-size:12.5px; font-weight:700;">${q.type} · ${q.ref}</div>
+                    <div style="font-size:11.5px; color:var(--ink-secondary); margin-top:1px;">${q.detail} · ${q.time}</div>
+                  </div>
+                  ${q.done ? `<span style="color:var(--success); display:flex;">${icon("check", 17, 2.6)}</span>` : `<span class="pill pill-warn" style="padding:2px 7px; font-size:10px;">Queued</span>`}
+                </div>
+              `).join("")}
+            </div>
+          ` : `
+            <div style="padding:11px; border-radius:11px; background:var(--bg-app); font-size:12px; color:var(--ink-secondary); text-align:center; margin-bottom:11px;">
+              All bag pickups, liquid logs, and Form I reports are synced with CPCB Hub.
+            </div>
+          `}
+
+          <button type="button" class="btn btn-primary w-full tactile ripple-light" ${state.isSyncing ? "disabled" : ""} onclick="runSequentialSync()">
+            ${icon("refresh", 16, 2.2)}
+            <span>${state.isSyncing ? "Syncing to CPCB Hub..." : t("syncNow")}</span>
+          </button>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:9px;">
+            <span class="font-display" style="font-size:14.5px; font-weight:700;">Statutory 5-Year Archive</span>
+            <span class="pill">${state.formILogs.length} Form I</span>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:7px; margin-bottom:11px;">
+            ${state.formILogs.map(f => `
+              <div style="padding:9px 11px; border-radius:11px; background:var(--bg-app);">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                  <span class="font-display" style="font-size:12.5px; font-weight:700;">${f.id} · ${f.type}</span>
+                  <span class="pill ${f.syncState === "queued" ? "pill-warn" : "pill-success"}" style="padding:2px 7px; font-size:10px;">
+                    ${f.syncState === "queued" ? "Queued" : "Filed"}
+                  </span>
+                </div>
+                <div style="font-size:11.5px; color:var(--ink-secondary); margin-top:2px;">${f.ward} · ${f.severity} · ${f.timestamp}</div>
+              </div>
+            `).join("")}
+          </div>
+
+          <button type="button" class="btn btn-secondary w-full tactile" onclick="openFormIVSheet()">
+            ${icon("fileText", 16, 2)}
+            <span>Form IV Annual Report Summary</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function runSequentialSync() {
+      if (state.isSyncing) return;
+      TactileAudio.tap();
+
+      if (state.isOffline) state.isOffline = false;
+
+      const total = state.offlineQueue.length;
+      if (total === 0) {
+        state.lastSyncTime = timeNowStr();
+        TactileAudio.success();
+        showToast("Verified · All records synced with CPCB Hub", "success");
+        renderApp(false);
+        return;
+      }
+
+      state.isSyncing = true;
+      state.syncProgressPct = 8;
+      state.syncStepLabel = `Connecting to CPCB Hub (0/${total})...`;
+      renderApp(false);
+
+      let idx = 0;
+      const stepNext = () => {
+        state.offlineQueue[idx].done = true;
+        idx++;
+        state.syncProgressPct = Math.round((idx / total) * 100);
+        state.syncStepLabel = `Synced ${state.offlineQueue[idx - 1].ref} (${idx}/${total})`;
+        TactileAudio.tap();
+        renderApp(false);
+
+        if (idx < total) {
+          setTimeout(stepNext, 400);
+        } else {
+          setTimeout(() => {
+            state.bags.forEach(b => b.syncState = "synced");
+            state.liquidLogs.forEach(l => l.syncState = "synced");
+            state.formILogs.forEach(f => f.syncState = "synced");
+            state.offlineQueue = [];
+            state.isSyncing = false;
+            state.lastSyncTime = timeNowStr();
+            TactileAudio.success();
+            showToast(`Synced ${total} queued item${total > 1 ? "s" : ""} to CPCB Hub`, "success");
+            renderApp(false);
+          }, 360);
+        }
+      };
+
+      setTimeout(stepNext, 320);
+    }
+
+    /* ==========================================================================
+       14. IFRAME-SAFE ELASTIC BOTTOM SHEETS (3-ZONE INTERNAL FLEX)
+       ========================================================================== */
+    function openStructuredSheet(headHtml, bodyHtml, footHtml = "") {
+      const backdrop = document.getElementById("sheetBackdrop");
+      document.getElementById("sheetPanel").innerHTML = `
+        <div class="sheet-head-fixed">
+          <div class="sheet-handle"></div>
+          ${headHtml}
+        </div>
+        <div class="sheet-body-scroll">${bodyHtml}</div>
+        ${footHtml ? `<div class="sheet-foot-fixed">${footHtml}</div>` : ""}
+      `;
+      backdrop.classList.add("open");
+    }
+
+    function closeSheet() {
+      TactileAudio.tap();
+      document.getElementById("sheetBackdrop").classList.remove("open");
+    }
+
+    // 0. Sim / Lab Testing Drawer
+    function openSimLabDrawer() {
+      TactileAudio.tap();
+      const roles = [
+        { id: "ward", label: "Ward / Nurse" },
+        { id: "driver", label: "Driver" },
+        { id: "admin", label: "Admin / Lab" },
+        { id: "home", label: "Home / Clinic" }
+      ];
+
+      openStructuredSheet(
+        `
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <div style="display:flex; align-items:center; gap:9px;">
+              <div class="cat-icon-badge" style="width:34px; height:34px; background:var(--ink); color:#FFFFFF;">${icon("sliders", 16, 2)}</div>
+              <div>
+                <h2 style="font-size:16.5px; font-weight:800;">Sim / Lab Controls</h2>
+                <div style="font-size:11.5px; color:var(--ink-secondary);">Test field conditions inside any phone or embed</div>
+              </div>
+            </div>
+            <button type="button" class="icon-btn tactile" onclick="closeSheet()" aria-label="Close">${icon("x", 17, 2.2)}</button>
+          </div>
+        `,
+        `
+          <div class="sim-group">
+            <label class="sim-row">
+              <div>
+                <div class="font-display" style="font-size:13.5px; font-weight:700;">Offline Mode (Basement Dead Zone)</div>
+                <div style="font-size:11.5px; color:var(--ink-secondary); margin-top:2px;">Queues QR pickups, liquid logs &amp; Form I locally</div>
+              </div>
+              <span class="sim-switch warn-sw">
+                <input type="checkbox" ${state.isOffline ? "checked" : ""} onchange="toggleSimOffline(this.checked)" />
+                <span class="sim-slider"></span>
+              </span>
+            </label>
+
+            <label class="sim-row">
+              <div>
+                <div class="font-display" style="font-size:13.5px; font-weight:700;">Bluetooth Scale Disconnect</div>
+                <div style="font-size:11.5px; color:var(--ink-secondary); margin-top:2px;">Enables glove-friendly numeric keypad in Scanner</div>
+              </div>
+              <span class="sim-switch warn-sw">
+                <input type="checkbox" ${state.btDisconnected ? "checked" : ""} onchange="toggleSimBt(this.checked)" />
+                <span class="sim-slider"></span>
+              </span>
+            </label>
+
+            <label class="sim-row">
+              <div>
+                <div class="font-display" style="font-size:13.5px; font-weight:700;">Tactile Sound Effects</div>
+                <div style="font-size:11.5px; color:var(--ink-secondary); margin-top:2px;">Web Audio clicks, chimes &amp; vibration feedback</div>
+              </div>
+              <span class="sim-switch success-sw">
+                <input type="checkbox" ${state.soundEnabled ? "checked" : ""} onchange="toggleSimSound(this.checked)" />
+                <span class="sim-slider"></span>
+              </span>
+            </label>
+          </div>
+
+          <div>
+            <label class="field-label">Quick Role Switch</label>
+            <div class="select-chip-wrap">
+              ${roles.map(r => `
+                <button type="button" class="select-chip tactile ${state.role === r.id ? "active" : ""}" onclick="quickSwitchRole('${r.id}')">${r.label}</button>
+              `).join("")}
+            </div>
+          </div>
+        `,
+        `
+          <button type="button" class="btn btn-soft-warn w-full tactile" onclick="resetPrototypeData()">
+            ${icon("refresh", 16, 2.2)}
+            <span>Reset Prototype Data</span>
+          </button>
+        `
+      );
+    }
+
+    function toggleSimOffline(checked) {
+      state.isOffline = checked;
+      checked ? TactileAudio.warn() : TactileAudio.success();
+      showToast(checked ? "Offline Mode active — items queue locally" : "Back online — CPCB sync ready", checked ? "warn" : "success");
+      renderApp(false);
+    }
+
+    function toggleSimBt(checked) {
+      state.btDisconnected = checked;
+      TactileAudio.toggle();
+      showToast(checked ? "BT scale disconnected — keypad active in Scanner" : "BT scale reconnected", checked ? "warn" : "success");
+      renderApp(false);
+    }
+
+    function toggleSimSound(checked) {
+      state.soundEnabled = checked;
+      if (checked) TactileAudio.success();
+    }
+
+    function quickSwitchRole(roleId) {
+      TactileAudio.success();
+      state.role = roleId;
+      closeSheet();
+      if (state.isLoggedIn) {
+        navigateTo("home");
+      } else {
+        renderApp(false);
+      }
+      showToast(`Switched role to ${roleId === "home" ? "Home / Clinic" : roleId.toUpperCase()}`, "success");
+    }
+
+    function resetPrototypeData() {
+      stopSpeech(false);
+      closeSheet();
+      const keepSound = state.soundEnabled;
+      state = createInitialState();
+      state.soundEnabled = keepSound;
+      closeScanner(false);
+      TactileAudio.success();
+      showToast("Prototype reset to initial demo state", "success");
+      renderApp(true);
+    }
+
+    // 1. Facility Switcher Sheet
+    function openFacilitySheet() {
+      TactileAudio.tap();
+      openStructuredSheet(
+        `
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <h2 style="font-size:16.5px; font-weight:800;">Switch Facility or Mode</h2>
+            <button type="button" class="icon-btn tactile" onclick="closeSheet()">${icon("x", 17, 2.2)}</button>
+          </div>
+        `,
+        `
+          ${FACILITIES.map(f => `
+            <button type="button" class="card tactile" style="text-align:left; display:flex; align-items:center; justify-content:space-between; ${state.role !== "home" && state.facility === f.name ? "border-color:var(--ink); box-shadow:0 0 0 1px var(--ink);" : ""}" onclick="pickFacility('${f.name}')">
+              <div>
+                <div class="font-display" style="font-size:14px; font-weight:700;">${f.name}</div>
+                <div style="font-size:11.5px; color:var(--ink-secondary); margin-top:2px;">${f.code} · ${f.beds}</div>
+              </div>
+              ${state.role !== "home" && state.facility === f.name ? `<span style="color:var(--success);">${icon("check", 17, 2.5)}</span>` : ""}
+            </button>
+          `).join("")}
+          <button type="button" class="card tactile" style="text-align:left; display:flex; align-items:center; justify-content:space-between; background:var(--success-tint); border-color:var(--success-border);" onclick="quickSwitchRole('home')">
+            <div>
+              <div class="font-display" style="font-size:14px; font-weight:700; color:var(--success);">Home / Clinic Disposal Mode</div>
+              <div style="font-size:11.5px; color:var(--ink-secondary); margin-top:2px;">Household sharps, expired meds &amp; authorized drop-offs</div>
+            </div>
+            ${icon("home", 18, 2)}
+          </button>
+        `
+      );
+    }
+
+    function pickFacility(name) {
+      TactileAudio.success();
+      state.facility = name;
+      if (state.role === "home") state.role = "ward";
+      closeSheet();
+      showToast(`Active facility: ${name}`);
+      renderApp(false);
+    }
+
+    // 2. Liquid & Chemical Pre-Treatment Sheet
+    let liqDraft = { source: "Pathology Lab Effluent", c1: false, c2: false };
+    function openLiquidSheet() {
+      TactileAudio.tap();
+      liqDraft = { source: "Pathology Lab Effluent", c1: false, c2: false };
+      renderLiquidSheet();
+    }
+
+    function renderLiquidSheet() {
+      const ok = liqDraft.c1 && liqDraft.c2;
+      openStructuredSheet(
+        `
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <h2 style="font-size:16.5px; font-weight:800;">Log Liquid Pre-Treatment</h2>
+            <button type="button" class="icon-btn tactile" onclick="closeSheet()">${icon("x", 17, 2.2)}</button>
+          </div>
+        `,
+        `
+          <div>
+            <label class="field-label">Effluent / Chemical Source</label>
+            <select class="field-input" onchange="liqDraft.source = this.value">
+              ${["Pathology Lab Effluent", "OT-2 Suction & Floor Wash", "Formalin / Lab Reagent", "Dialysis Unit Effluent"].map(s => `<option ${liqDraft.source === s ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+          </div>
+          <button type="button" class="verify-row tactile ${liqDraft.c1 ? "checked" : ""}" onclick="liqDraft.c1 = !liqDraft.c1; TactileAudio.toggle(); renderLiquidSheet();">
+            <span class="check-circle"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline class="check-stroke" points="20 6 9 17 4 12"></polyline></svg></span>
+            <span>Disinfected with 1–2% Sodium Hypochlorite</span>
+          </button>
+          <button type="button" class="verify-row tactile ${liqDraft.c2 ? "checked" : ""}" onclick="liqDraft.c2 = !liqDraft.c2; TactileAudio.toggle(); renderLiquidSheet();">
+            <span class="check-circle"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline class="check-stroke" points="20 6 9 17 4 12"></polyline></svg></span>
+            <span>Verified 30-minute contact time before ETP drain</span>
+          </button>
+        `,
+        `
+          <button type="button" class="btn btn-primary w-full tactile ripple-light" ${ok ? "" : "disabled"} onclick="submitLiquidDisinfection()">
+            Save Pre-Treatment Log
+          </button>
+        `
+      );
+    }
+
+    function submitLiquidDisinfection() {
+      const id = `LIQ-${404 + state.liquidLogs.length}`;
+      const syncState = state.isOffline ? "queued" : "synced";
+      const tNow = timeNowStr();
+      state.liquidLogs.unshift({
+        id,
+        source: liqDraft.source,
+        time: tNow,
+        concentration: "1–2% Sodium Hypochlorite",
+        contact: "30 min",
+        syncState
+      });
+      if (state.isOffline) {
+        TactileAudio.warn();
+        state.offlineQueue.unshift({ type: "Liquid Log", ref: id, detail: liqDraft.source, time: tNow });
+        showToast(`Liquid log ${id} queued offline`, "warn");
+      } else {
+        TactileAudio.success();
+        showToast(`Disinfection verified · ${liqDraft.source}`, "success");
+      }
+      closeSheet();
+      renderApp(false);
+    }
+
+    // 3. Statutory Form I Accident Sheet
+    let formIDraft = { type: "Needle-Stick", severity: "Minor · Contained", ward: "OT-2 Surgery", action: "Washed & Dressed" };
+    function openFormISheet() {
+      TactileAudio.warn();
+      formIDraft = { type: "Needle-Stick", severity: "Minor · Contained", ward: "OT-2 Surgery", action: "Washed & Dressed" };
+      renderFormISheet();
+    }
+
+    function renderFormISheet() {
+      const types = ["Needle-Stick", "Blood / Fluid Spill", "Mercury / Chemical", "Fire / Other"];
+      const severities = ["Minor · Contained", "Moderate Exposure", "Major Statutory"];
+      const actions = ["Washed & Dressed", "1–2% Hypochlorite", "PEP Consult Started", "Area Isolated"];
+
+      openStructuredSheet(
+        `
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <h2 style="font-size:16.5px; font-weight:800; color:var(--warn);">Report Accident (Form I)</h2>
+            <button type="button" class="icon-btn tactile" onclick="closeSheet()">${icon("x", 17, 2.2)}</button>
+          </div>
+        `,
+        `
+          <div style="padding:9px 11px; border-radius:11px; background:var(--bg-app); font-size:11.5px; color:var(--ink-secondary);">
+            Pre-filled: <strong style="color:var(--ink);">${timeNowStr()} · ${state.staffName} (${state.staffId})</strong>
+          </div>
+
+          <div>
+            <label class="field-label">Ward / Location</label>
+            <select class="field-input" onchange="formIDraft.ward = this.value">
+              ${WARDS.map(w => `<option ${formIDraft.ward === w ? "selected" : ""}>${w}</option>`).join("")}
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label">1. Incident Type</label>
+            <div class="select-chip-wrap">
+              ${types.map(tp => `<button type="button" class="select-chip tactile ${formIDraft.type === tp ? "active" : ""}" onclick="formIDraft.type='${tp}'; TactileAudio.tap(); renderFormISheet();">${tp}</button>`).join("")}
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label">2. Exposure / Spill Severity</label>
+            <div class="select-chip-wrap">
+              ${severities.map(sv => `<button type="button" class="select-chip tactile ${formIDraft.severity === sv ? "active" : ""}" onclick="formIDraft.severity='${sv}'; TactileAudio.tap(); renderFormISheet();">${sv}</button>`).join("")}
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label">3. Immediate Remedial Action</label>
+            <div class="select-chip-wrap">
+              ${actions.map(ac => `<button type="button" class="select-chip tactile ${formIDraft.action === ac ? "active" : ""}" onclick="formIDraft.action='${ac}'; TactileAudio.tap(); renderFormISheet();">${ac}</button>`).join("")}
+            </div>
+          </div>
+        `,
+        `
+          <button type="button" class="btn btn-warn w-full tactile ripple-light" onclick="submitFormI()">
+            Submit Statutory Form I Report
+          </button>
+        `
+      );
+    }
+
+    function submitFormI() {
+      const id = `FI-2026-0${85 + state.formILogs.length}`;
+      const syncState = state.isOffline ? "queued" : "synced";
+      const tNow = timeNowStr();
+      state.formILogs.unshift({
+        id,
+        type: formIDraft.type,
+        severity: formIDraft.severity,
+        ward: formIDraft.ward,
+        actions: [formIDraft.action],
+        timestamp: `Today · ${tNow}`,
+        syncState
+      });
+      if (state.isOffline) {
+        TactileAudio.warn();
+        state.offlineQueue.unshift({ type: "Form I Report", ref: id, detail: `${formIDraft.type} · ${formIDraft.ward}`, time: tNow });
+        showToast(`Form I ${id} queued offline`, "warn");
+      } else {
+        TactileAudio.success();
+        showToast(`Form I ${id} filed to SPCB compliance log`, "success");
+      }
+      closeSheet();
+      renderApp(false);
+    }
+
+    // 4. Home Pickup Request Sheet
+    function openHomePickupSheet() {
+      TactileAudio.tap();
+      openStructuredSheet(
+        `
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <h2 style="font-size:16.5px; font-weight:800;">Schedule Authorized Pickup</h2>
+            <button type="button" class="icon-btn tactile" onclick="closeSheet()">${icon("x", 17, 2.2)}</button>
+          </div>
+        `,
+        `
+          <div style="font-size:13px; color:var(--ink-secondary); line-height:1.45;">
+            A certified CBWTF handler will collect your sealed sharps box (<strong>${state.homeCare.sharpsCount} items</strong>), <strong>${state.homeCare.expiredMeds} expired med packs</strong>, and <strong>${state.homeCare.bioDressings} bio-dressing pouches</strong>.
+          </div>
+          <div style="padding:11px 13px; border-radius:12px; background:var(--bg-app); font-size:12.5px; line-height:1.5;">
+            <strong>Window:</strong> Tomorrow · 10:00 AM – 12:00 PM<br/>
+            <strong>Fleet:</strong> KMC Authorized Home-Care Unit
+          </div>
+        `,
+        `
+          <button type="button" class="btn btn-primary w-full tactile ripple-light" onclick="state.homeCare.pickupScheduled = true; TactileAudio.success(); closeSheet(); showToast('Authorized pickup confirmed for tomorrow', 'success'); renderApp(false);">
+            Confirm Safe Pickup
+          </button>
+        `
+      );
+    }
+
+    // 5. Form IV Annual Summary Sheet
+    function openFormIVSheet() {
+      TactileAudio.tap();
+      const overall = calcStats(state.bags);
+      openStructuredSheet(
+        `
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <h2 style="font-size:16.5px; font-weight:800;">Form IV Annual Report</h2>
+            <button type="button" class="icon-btn tactile" onclick="closeSheet()">${icon("x", 17, 2.2)}</button>
+          </div>
+        `,
+        `
+          <div style="padding:12px; border-radius:13px; background:var(--bg-app); font-size:12.5px; display:flex; flex-direction:column; gap:7px;">
+            <div style="display:flex; justify-content:space-between; gap:8px;"><span>Facility</span><strong style="text-align:right;">${state.facility}</strong></div>
+            <div style="display:flex; justify-content:space-between;"><span>Statutory Rules</span><strong>BMWM Rules, 2016</strong></div>
+            <div style="display:flex; justify-content:space-between;"><span>Today's Logged Weight</span><strong>${overall.weight} kg</strong></div>
+            <div style="display:flex; justify-content:space-between;"><span>Liquid Pre-Treatment Logs</span><strong>${state.liquidLogs.length} verified</strong></div>
+            <div style="display:flex; justify-content:space-between;"><span>Form I Accidents Filed</span><strong>${state.formILogs.length}</strong></div>
+            <div style="display:flex; justify-content:space-between;"><span>Staff Immunization</span><strong style="color:var(--success);">100% Compliant</strong></div>
+          </div>
+        `,
+        `
+          <button type="button" class="btn btn-primary w-full tactile ripple-light" onclick="closeSheet(); TactileAudio.success(); showToast('Form IV PDF package prepared for SPCB portal', 'success');">
+            ${icon("fileText", 16, 2)}
+            <span>Export Compliance PDF</span>
+          </button>
+        `
+      );
+    }
+
+    /* ==========================================================================
+       15. STATIC ICON HYDRATION & APP BOOT
+       ========================================================================== */
+    function setLanguage(lang) {
+      TactileAudio.toggle();
+      state.lang = lang;
+      renderApp(false);
+    }
+
+    function hydrateNavIcons() {
+      document.getElementById("qrFabIcon").innerHTML = icon("qr", 21, 2.1);
+      const navIconMap = { home: "home", progress: "bars", annexure: "shieldAlert", profile: "user" };
+      document.querySelectorAll("[data-nav-icon]").forEach(el => {
+        el.innerHTML = icon(navIconMap[el.dataset.navIcon], 19, 2);
+      });
+    }
+
+    document.querySelectorAll(".bottom-nav .nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => navigateTo(btn.dataset.nav, { focusWard: null }));
+    });
+
+    document.getElementById("centerQrFab").addEventListener("click", () => openScanner());
+
+    document.getElementById("sheetBackdrop").addEventListener("click", function (e) {
+      if (e.target === this) closeSheet();
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      syncHeight();
+      hydrateNavIcons();
+      renderApp(true);
+    });
+  </script>
+</body>
+</html>
